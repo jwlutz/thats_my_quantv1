@@ -1,5 +1,8 @@
 from abc import ABC, abstractmethod
 from typing import Optional
+from datetime import date, timedelta
+import numpy as np
+import pandas as pd
 
 class PositionSizer(ABC):
     """
@@ -340,22 +343,21 @@ class RiskParity(PositionSizer):
     - Stock A: 15% volatility → $10k allocation
     - Stock B: 30% volatility → $5k allocation
 
-    Requires volatility calculation. For V1, uses simple approach:
-    - Calculate target dollar amount (like FixedDollarAmount)
-    - Adjust by volatility factor if available from signal metadata
-
-    Future enhancement: Calculate historical volatility from price data.
+    Calculates historical volatility from price data when data_provider is available.
+    Falls back to no adjustment if data is insufficient.
     """
 
     def __init__(self,
                  base_dollar_amount: float,
                  target_volatility: float = 0.20,
-                 max_adjustment: float = 2.0):
+                 max_adjustment: float = 2.0,
+                 lookback_days: int = 60):
         """
         Args:
             base_dollar_amount: Base allocation before volatility adjustment
             target_volatility: Target volatility as decimal (0.20 = 20%)
             max_adjustment: Maximum adjustment multiplier (2.0 = can go 2x base)
+            lookback_days: Trading days to use for volatility calculation (default 60)
 
         Raises:
             ValueError: If parameters invalid
@@ -366,30 +368,54 @@ class RiskParity(PositionSizer):
             raise ValueError(f"target_volatility must be positive, got {target_volatility}")
         if max_adjustment < 1.0:
             raise ValueError(f"max_adjustment must be >= 1.0, got {max_adjustment}")
+        if lookback_days < 2:
+            raise ValueError(f"lookback_days must be >= 2, got {lookback_days}")
 
         self.base_dollar_amount = base_dollar_amount
         self.target_volatility = target_volatility
         self.max_adjustment = max_adjustment
+        self.lookback_days = lookback_days
 
     def calculate_shares(self,
                         price: float,
                         available_cash: float,
                         portfolio_value: float,
                         portfolio: Optional['Portfolio'] = None,
-                        ticker: Optional[str] = None) -> float:
-        """Calculate shares with volatility adjustment."""
+                        ticker: Optional[str] = None,
+                        data_provider=None,
+                        as_of_date: Optional[date] = None) -> float:
+        """
+        Calculate shares with volatility adjustment.
+
+        Args:
+            price: Current price per share
+            available_cash: Cash available for new positions
+            portfolio_value: Total portfolio value (cash + positions)
+            portfolio: Optional Portfolio instance
+            ticker: Ticker symbol (required for volatility calculation)
+            data_provider: Optional DataProvider for historical prices
+            as_of_date: Date for volatility calculation (required with data_provider)
+
+        Returns:
+            float: Number of shares (fractional allowed)
+        """
         if price <= 0:
             raise ValueError(f"price must be positive, got {price}")
 
         # Start with base allocation
         target_amount = self.base_dollar_amount
 
-        # TODO: Phase 5 enhancement - calculate actual volatility from data_provider
-        # For V1, use target_volatility as default (no adjustment)
-        # Future: stock_volatility = data_provider.get_volatility(ticker, period=90)
-        # adjustment = target_volatility / stock_volatility
-        # adjustment = min(adjustment, max_adjustment)
-        # target_amount *= adjustment
+        # Calculate volatility adjustment if data is available
+        if data_provider is not None and ticker is not None and as_of_date is not None:
+            stock_volatility = self._calculate_volatility(
+                ticker, as_of_date, data_provider
+            )
+            if stock_volatility is not None and stock_volatility > 0:
+                # Inverse volatility weighting: lower vol -> higher allocation
+                adjustment = self.target_volatility / stock_volatility
+                # Cap at max_adjustment (both directions)
+                adjustment = max(1.0 / self.max_adjustment, min(adjustment, self.max_adjustment))
+                target_amount *= adjustment
 
         # Don't exceed available cash
         actual_amount = min(target_amount, available_cash)
@@ -399,12 +425,68 @@ class RiskParity(PositionSizer):
 
         return actual_amount / price
 
+    def _calculate_volatility(self,
+                              ticker: str,
+                              as_of_date: date,
+                              data_provider) -> Optional[float]:
+        """
+        Calculate annualized volatility from historical daily returns.
+
+        Args:
+            ticker: Stock symbol
+            as_of_date: Calculate volatility as of this date
+            data_provider: DataProvider with get_ohlcv method
+
+        Returns:
+            Annualized volatility as decimal (0.25 = 25%), or None if insufficient data
+        """
+        # Fetch historical data (add buffer for weekends/holidays)
+        calendar_days = int(self.lookback_days * 1.5)
+        start_date = as_of_date - timedelta(days=calendar_days)
+
+        try:
+            ohlcv_data = data_provider.get_ohlcv([ticker], start_date, as_of_date)
+        except Exception:
+            return None
+
+        if ticker not in ohlcv_data:
+            return None
+
+        df = ohlcv_data[ticker]
+        if df is None or len(df) < 2:
+            return None
+
+        # Filter to dates <= as_of_date and get last lookback_days
+        as_of_ts = pd.Timestamp(as_of_date)
+        df = df[df.index <= as_of_ts]
+        df = df.tail(self.lookback_days)
+
+        if len(df) < 2:
+            return None
+
+        # Calculate daily returns from close prices (drop NaN values)
+        closes = df['Close'].dropna().values
+        if len(closes) < 2:
+            return None
+
+        returns = np.diff(closes) / closes[:-1]
+
+        if len(returns) < 2:
+            return None
+
+        # Annualized volatility = daily std * sqrt(252)
+        daily_std = np.std(returns, ddof=1)
+        annualized_vol = daily_std * np.sqrt(252)
+
+        return annualized_vol
+
     def to_dict(self) -> dict:
         return {
             'type': 'RiskParity',
             'base_dollar_amount': self.base_dollar_amount,
             'target_volatility': self.target_volatility,
-            'max_adjustment': self.max_adjustment
+            'max_adjustment': self.max_adjustment,
+            'lookback_days': self.lookback_days
         }
 
     @classmethod
@@ -412,7 +494,8 @@ class RiskParity(PositionSizer):
         return cls(
             base_dollar_amount=data['base_dollar_amount'],
             target_volatility=data.get('target_volatility', 0.20),
-            max_adjustment=data.get('max_adjustment', 2.0)
+            max_adjustment=data.get('max_adjustment', 2.0),
+            lookback_days=data.get('lookback_days', 60)
         )
 
 

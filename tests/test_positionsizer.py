@@ -353,14 +353,18 @@ class TestRiskParity:
         # base_dollar_amount must be positive
         with pytest.raises(ValueError, match="base_dollar_amount must be positive"):
             RiskParity(base_dollar_amount=0)
-        
+
         # target_volatility must be positive
         with pytest.raises(ValueError, match="target_volatility must be positive"):
             RiskParity(base_dollar_amount=5000, target_volatility=0)
-        
+
         # max_adjustment must be >= 1.0
         with pytest.raises(ValueError, match="max_adjustment must be >= 1.0"):
             RiskParity(base_dollar_amount=5000, max_adjustment=0.5)
+
+        # lookback_days must be >= 2
+        with pytest.raises(ValueError, match="lookback_days must be >= 2"):
+            RiskParity(base_dollar_amount=5000, lookback_days=1)
     
     def test_serialization(self):
         """Test to_dict serialization."""
@@ -374,21 +378,24 @@ class TestRiskParity:
             'type': 'RiskParity',
             'base_dollar_amount': 5000,
             'target_volatility': 0.15,
-            'max_adjustment': 3.0
+            'max_adjustment': 3.0,
+            'lookback_days': 60  # default
         }
-    
+
     def test_round_trip_serialization(self):
         """Test serialization round-trip."""
         sizer1 = RiskParity(
             base_dollar_amount=7500,
             target_volatility=0.25,
-            max_adjustment=1.5
+            max_adjustment=1.5,
+            lookback_days=90
         )
         data = sizer1.to_dict()
         sizer2 = RiskParity.from_dict(data)
         assert sizer2.base_dollar_amount == sizer1.base_dollar_amount
         assert sizer2.target_volatility == sizer1.target_volatility
         assert sizer2.max_adjustment == sizer1.max_adjustment
+        assert sizer2.lookback_days == sizer1.lookback_days
 
 
 class TestCreatePositionSizer:
