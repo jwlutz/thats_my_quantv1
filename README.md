@@ -22,9 +22,9 @@ This framework models each transaction individually, tracking true cost basis an
 This backtester has been validated against [Backtrader](https://www.backtrader.com/), an industry-standard Python backtesting framework. We compared **20 different strategies** across metrics including returns, Sharpe ratios, win rates, and trade counts.
 
 **Key findings:**
-- Strong correlation (R² > 0.95) between frameworks
+- 18/20 strategies produce returns within 5% of Backtrader
 - Differences stem from implementation choices (e.g., ticker iteration order), not bugs
-- Both frameworks produce statistically similar risk-adjusted metrics
+- Both frameworks produce similar magnitude returns and trade counts
 
 ![Backtrader Validation](examples/output/backtrader_validation.png)
 
