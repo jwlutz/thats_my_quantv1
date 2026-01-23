@@ -28,11 +28,25 @@ This backtester has been validated against [Backtrader](https://www.backtrader.c
 
 ![Backtrader Validation](examples/output/backtrader_validation.png)
 
+![20 Strategies Validated](examples/output/20_strategies_validated.png)
+
 ```bash
 # Run the validation yourself
 python examples/demo_backtrader_validation.py
 python examples/demo_20_strategies.py
 ```
+
+## Sample Results
+
+### Equity Curves vs SPY Benchmark
+
+![Comparison Plot](examples/output/comparison_plot.png)
+
+### Multi-Strategy Analysis
+
+12 strategies across Mean Reversion, Trend Following, and Risk-Managed categories:
+
+![Multi-Strategy Demo](examples/output/multi_strategy_demo.png)
 
 ## Quick Start
 
