@@ -3,3 +3,6 @@ additional_docs
 .vscode
 .pytest_cache
 .cursorrules
+__pycache__/
+*.egg-info/
+.vibe/

@@ -390,6 +390,199 @@ class Results:
         """
         return self._equity_df.copy()
 
+    # ========== VISUALIZATIONS ==========
+
+    def _get_benchmark_data(self, benchmark: str) -> Optional[pd.DataFrame]:
+        """
+        Fetch benchmark data for comparison.
+
+        Args:
+            benchmark: Ticker symbol (e.g., 'SPY')
+
+        Returns:
+            DataFrame with date and price, or None if fetch fails
+        """
+        try:
+            import yfinance as yf
+            from datetime import timedelta
+
+            # Fetch benchmark data
+            data = yf.download(
+                benchmark,
+                start=self.start_date,
+                end=self.end_date + timedelta(days=1),
+                progress=False,
+                auto_adjust=True
+            )
+
+            if data.empty:
+                return None
+
+            df = pd.DataFrame({
+                'date': data.index,
+                'price': data['Close'].values
+            }).reset_index(drop=True)
+
+            return df
+
+        except Exception:
+            return None
+
+    def plot_equity_curve(self, save_path: str = None, show: bool = True,
+                          benchmark: str = None):
+        """
+        Plot equity curve over time with optional benchmark comparison.
+
+        Args:
+            save_path: If provided, save plot to this path
+            show: If True, display plot (default True)
+            benchmark: Ticker to compare against (e.g., 'SPY')
+
+        Returns:
+            matplotlib figure object
+        """
+        import matplotlib.pyplot as plt
+
+        if self._equity_df.empty:
+            print("No equity data to plot.")
+            return None
+
+        fig, ax = plt.subplots(figsize=(12, 6))
+
+        # Normalize strategy to percentage returns for comparison
+        strategy_normalized = (self._equity_df['equity'] / self.initial_capital) * 100
+
+        ax.plot(self._equity_df['date'], strategy_normalized,
+                linewidth=2, color='#2E86AB', label=self.strategy.name)
+
+        # Add benchmark if requested
+        benchmark_return = None
+        if benchmark:
+            bench_data = self._get_benchmark_data(benchmark)
+            if bench_data is not None and not bench_data.empty:
+                # Normalize benchmark to same starting point (100)
+                bench_normalized = (bench_data['price'] / bench_data['price'].iloc[0]) * 100
+                ax.plot(bench_data['date'], bench_normalized,
+                        linewidth=2, color='#808080', linestyle='--',
+                        label=benchmark, alpha=0.8)
+                benchmark_return = (bench_data['price'].iloc[-1] / bench_data['price'].iloc[0]) - 1
+
+        ax.set_xlabel('Date', fontsize=12)
+        ax.set_ylabel('Growth of $100', fontsize=12)
+        title = f'Equity Curve - {self.strategy.name}'
+        if benchmark:
+            title += f' vs {benchmark}'
+        ax.set_title(title, fontsize=14)
+        ax.grid(True, alpha=0.3)
+        ax.legend(loc='upper left')
+
+        # Format y-axis
+        ax.yaxis.set_major_formatter(
+            plt.FuncFormatter(lambda x, p: f'${x:,.0f}')
+        )
+
+        # Add summary text
+        textstr = f'Strategy: {self.total_return:.1%}\n'
+        if benchmark_return is not None:
+            textstr += f'{benchmark}: {benchmark_return:.1%}\n'
+            alpha = self.total_return - benchmark_return
+            textstr += f'Alpha: {alpha:+.1%}'
+        else:
+            textstr += f'Sharpe: {self.sharpe_ratio:.2f}\n'
+            textstr += f'Max DD: {self.max_drawdown:.1%}'
+
+        props = dict(boxstyle='round', facecolor='wheat', alpha=0.5)
+        ax.text(0.02, 0.98, textstr, transform=ax.transAxes, fontsize=10,
+                verticalalignment='top', bbox=props)
+
+        plt.tight_layout()
+
+        if save_path:
+            plt.savefig(save_path, dpi=150, bbox_inches='tight')
+
+        if show:
+            plt.show()
+
+        return fig
+
+    def plot_drawdown(self, save_path: str = None, show: bool = True,
+                      benchmark: str = None):
+        """
+        Plot drawdown over time with optional benchmark comparison.
+
+        Args:
+            save_path: If provided, save plot to this path
+            show: If True, display plot (default True)
+            benchmark: Ticker to compare against (e.g., 'SPY')
+
+        Returns:
+            matplotlib figure object
+        """
+        import matplotlib.pyplot as plt
+
+        if self._equity_df.empty:
+            print("No equity data to plot.")
+            return None
+
+        # Calculate strategy drawdown
+        equity = self._equity_df['equity']
+        cummax = equity.cummax()
+        drawdown = (equity - cummax) / cummax
+
+        fig, ax = plt.subplots(figsize=(12, 6))
+
+        ax.fill_between(self._equity_df['date'], drawdown, 0,
+                        alpha=0.3, color='#2E86AB')
+        ax.plot(self._equity_df['date'], drawdown,
+                linewidth=1.5, color='#2E86AB', label=self.strategy.name)
+
+        # Add benchmark drawdown if requested
+        benchmark_max_dd = None
+        if benchmark:
+            bench_data = self._get_benchmark_data(benchmark)
+            if bench_data is not None and not bench_data.empty:
+                bench_cummax = bench_data['price'].cummax()
+                bench_drawdown = (bench_data['price'] - bench_cummax) / bench_cummax
+                ax.plot(bench_data['date'], bench_drawdown,
+                        linewidth=1.5, color='#808080', linestyle='--',
+                        label=benchmark, alpha=0.8)
+                benchmark_max_dd = abs(bench_drawdown.min())
+
+        ax.set_xlabel('Date', fontsize=12)
+        ax.set_ylabel('Drawdown', fontsize=12)
+        title = f'Drawdown - {self.strategy.name}'
+        if benchmark:
+            title += f' vs {benchmark}'
+        ax.set_title(title, fontsize=14)
+        ax.grid(True, alpha=0.3)
+        ax.legend(loc='lower left')
+
+        # Format y-axis as percentage
+        ax.yaxis.set_major_formatter(
+            plt.FuncFormatter(lambda x, p: f'{x:.0%}')
+        )
+
+        # Add summary text
+        textstr = f'Strategy Max DD: {self.max_drawdown:.1%}\n'
+        if benchmark_max_dd is not None:
+            textstr += f'{benchmark} Max DD: {benchmark_max_dd:.1%}'
+        else:
+            textstr += f'Max Duration: {self.max_drawdown_duration} days'
+
+        props = dict(boxstyle='round', facecolor='wheat', alpha=0.5)
+        ax.text(0.02, 0.02, textstr, transform=ax.transAxes, fontsize=10,
+                verticalalignment='bottom', bbox=props)
+
+        plt.tight_layout()
+
+        if save_path:
+            plt.savefig(save_path, dpi=150, bbox_inches='tight')
+
+        if show:
+            plt.show()
+
+        return fig
+
     # ========== SUMMARY OUTPUT ==========
 
     def print_summary(self):

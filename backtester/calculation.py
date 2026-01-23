@@ -93,11 +93,11 @@ class DayChange(Calculation):
 
 class PERatio(Calculation):
     """Get trailing P/E ratio."""
-    
+
     def calculate(self, ticker, date, data_provider, portfolio=None):
         """
         Get trailing P/E ratio from stock info.
-        
+
         Returns:
             P/E ratio, or None if not available
         """
@@ -105,10 +105,10 @@ class PERatio(Calculation):
         if info:
             return info.get('trailingPE')
         return None
-    
+
     def to_dict(self):
         return {'type': 'PERatio'}
-    
+
     @classmethod
     def from_dict(cls, data):
         return cls()
@@ -116,11 +116,11 @@ class PERatio(Calculation):
 
 class InstitutionalOwnership(Calculation):
     """Calculate total institutional ownership percentage."""
-    
+
     def calculate(self, ticker, date, data_provider, portfolio=None):
         """
         Sum institutional holder percentages.
-        
+
         Returns:
             Total institutional ownership as decimal (0.65 = 65%), or None
         """
@@ -128,10 +128,10 @@ class InstitutionalOwnership(Calculation):
         if holders is not None and not holders.empty:
             return holders['pctHeld'].sum()
         return None
-    
+
     def to_dict(self):
         return {'type': 'InstitutionalOwnership'}
-    
+
     @classmethod
     def from_dict(cls, data):
         return cls()
@@ -141,18 +141,18 @@ class InstitutionalOwnership(Calculation):
 def create_calculation(data: dict) -> Calculation:
     """
     Create Calculation instance from dict.
-    
+
     Args:
         data: Dict with 'type' key
-    
+
     Returns:
         Calculation instance
-    
+
     Raises:
         ValueError: If unknown calculation type
     """
     calc_type = data.get('type')
-    
+
     if calc_type == 'EarningsSurprise':
         return EarningsSurprise.from_dict(data)
     elif calc_type == 'DayChange':
