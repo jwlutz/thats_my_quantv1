@@ -1,0 +1,70 @@
+# MANUAL DEPLOYMENT INSTRUCTIONS
+# Since password authentication isn't working
+
+## Step 1: Get onto the Pi
+Try to SSH manually:
+```bash
+ssh pi@100.122.215.39
+```
+
+If password doesn't work, you may need to:
+- Check Tailscale admin console for password reset
+- Ask brother to physically access Pi and reset password
+- Use a different authentication method
+
+## Step 2: Once on the Pi, create the file
+
+Run this on the Pi:
+```bash
+cd ~/quant_collector
+nano collect_spy_websocket_pi.py
+```
+
+## Step 3: Copy THIS ENTIRE SCRIPT and paste it into nano:
+
+The file is located at:
+/Users/nate/quant/thats_my_quantv1/collect_spy_websocket_pi.py
+
+Open it in VS Code, select all (Cmd+A), copy (Cmd+C)
+Then paste into the Pi's nano editor (Cmd+V or right-click)
+
+Save: Ctrl+X, then Y, then Enter
+
+## Step 4: Install dependency
+
+```bash
+cd ~/quant_collector
+source venv/bin/activate
+pip install websocket-client
+```
+
+## Step 5: Set up cron job
+
+```bash
+crontab -e
+```
+
+Add this line at the bottom:
+```
+25 6 * * 1-5 /home/pi/quant_collector/venv/bin/python /home/pi/quant_collector/collect_spy_websocket_pi.py >> /home/pi/quant_collector/websocket_cron.log 2>&1
+```
+
+Save and exit.
+
+## Step 6: Verify
+
+```bash
+# Check file exists
+ls -l ~/quant_collector/collect_spy_websocket_pi.py
+
+# Check cron
+crontab -l
+
+# Test run (optional - will run until 1 PM or Ctrl+C)
+cd ~/quant_collector
+source venv/bin/activate
+python collect_spy_websocket_pi.py
+```
+
+## Done!
+It will start collecting at 6:25 AM PT (in about 6 hours)

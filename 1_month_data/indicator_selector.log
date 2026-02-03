@@ -1,0 +1,162 @@
+2026-01-20 14:35:35 [INFO] Testing 21 combinations of size 1...
+2026-01-20 14:35:46 [INFO] Testing 210 combinations of size 2...
+2026-01-20 14:39:09 [INFO] Testing 21 combinations of size 1...
+2026-01-20 14:39:20 [INFO] Testing 210 combinations of size 2...
+2026-01-20 14:39:37 [INFO] Testing 21 combinations of size 1...
+2026-01-20 14:39:48 [INFO] Testing 210 combinations of size 2...
+2026-01-20 14:40:29 [INFO]   Progress: 100/1561 combinations tested (6.4%)
+2026-01-20 14:40:33 [INFO] Testing 21 combinations of size 1...
+2026-01-20 14:40:47 [INFO] Testing 210 combinations of size 2...
+2026-01-20 14:41:33 [INFO]   Progress: 200/1561 combinations tested (12.8%)
+2026-01-20 14:41:37 [INFO]   Progress: 100/1561 combinations tested (6.4%)
+2026-01-20 14:41:53 [INFO] Testing 1330 combinations of size 3...
+2026-01-20 14:42:37 [INFO]   Progress: 300/1561 combinations tested (19.2%)
+2026-01-20 14:42:41 [INFO]   Progress: 200/1561 combinations tested (12.8%)
+2026-01-20 14:43:02 [INFO] Testing 1330 combinations of size 3...
+2026-01-20 14:43:42 [INFO]   Progress: 400/1561 combinations tested (25.6%)
+2026-01-20 14:43:46 [INFO]   Progress: 300/1561 combinations tested (19.2%)
+2026-01-20 14:44:48 [INFO]   Progress: 500/1561 combinations tested (32.0%)
+2026-01-20 14:44:52 [INFO]   Progress: 400/1561 combinations tested (25.6%)
+2026-01-20 14:45:53 [INFO]   Progress: 600/1561 combinations tested (38.4%)
+2026-01-20 14:45:57 [INFO]   Progress: 500/1561 combinations tested (32.0%)
+2026-01-20 14:46:58 [INFO]   Progress: 700/1561 combinations tested (44.8%)
+2026-01-20 14:47:02 [INFO]   Progress: 600/1561 combinations tested (38.4%)
+2026-01-20 14:48:04 [INFO]   Progress: 800/1561 combinations tested (51.2%)
+2026-01-20 14:48:09 [INFO]   Progress: 700/1561 combinations tested (44.8%)
+2026-01-20 14:49:11 [INFO]   Progress: 900/1561 combinations tested (57.7%)
+2026-01-20 14:49:16 [INFO]   Progress: 800/1561 combinations tested (51.2%)
+2026-01-20 14:50:18 [INFO]   Progress: 1000/1561 combinations tested (64.1%)
+2026-01-20 14:50:23 [INFO]   Progress: 900/1561 combinations tested (57.7%)
+2026-01-20 14:51:25 [INFO]   Progress: 1100/1561 combinations tested (70.5%)
+2026-01-20 14:51:29 [INFO]   Progress: 1000/1561 combinations tested (64.1%)
+2026-01-20 14:52:31 [INFO]   Progress: 1200/1561 combinations tested (76.9%)
+2026-01-20 14:52:36 [INFO]   Progress: 1100/1561 combinations tested (70.5%)
+2026-01-20 14:53:37 [INFO]   Progress: 1300/1561 combinations tested (83.3%)
+2026-01-20 14:53:42 [INFO]   Progress: 1200/1561 combinations tested (76.9%)
+2026-01-20 14:54:45 [INFO]   Progress: 1400/1561 combinations tested (89.7%)
+2026-01-20 14:54:50 [INFO]   Progress: 1300/1561 combinations tested (83.3%)
+2026-01-20 14:55:52 [INFO]   Progress: 1500/1561 combinations tested (96.1%)
+2026-01-20 14:55:57 [INFO]   Progress: 1400/1561 combinations tested (89.7%)
+2026-01-20 14:56:33 [INFO] ================================================================================
+2026-01-20 14:56:33 [INFO] Starting indicator selector analysis
+2026-01-20 14:56:33 [INFO] ================================================================================
+2026-01-20 14:56:33 [INFO] Loading SPY 1-minute data...
+2026-01-20 14:56:33 [INFO] ✓ Loaded 5,673 rows
+2026-01-20 14:56:33 [INFO]   Date range: 2025-12-29 09:30:00-05:00 to 2026-01-20 14:23:00-05:00
+2026-01-20 14:56:33 [INFO]   Columns: ['open', 'high', 'low', 'close', 'volume', 'dividends', 'stock splits', 'capital gains']
+2026-01-20 14:56:33 [INFO] 
+Computing technical indicators...
+2026-01-20 14:56:33 [INFO] ✓ Indicators computed.
+2026-01-20 14:56:33 [INFO] 
+Testing 21 indicators...
+2026-01-20 14:56:33 [INFO] Finding best indicator combinations for predicting 15-minute trends...
+2026-01-20 14:56:33 [INFO] Note: This will test many combinations and may take 5-10 minutes...
+2026-01-20 14:56:33 [INFO] Total combinations to test: 1561
+2026-01-20 14:56:33 [INFO] 
+Starting cross-validation and model training...
+2026-01-20 14:56:33 [INFO] Testing 21 combinations of size 1...
+2026-01-20 14:56:46 [INFO] Testing 210 combinations of size 2...
+2026-01-20 14:57:01 [INFO]   Progress: 1500/1561 combinations tested (96.1%)
+2026-01-20 14:57:30 [INFO]   Progress: 100/1561 combinations tested (6.4%)
+2026-01-20 14:57:40 [INFO] ================================================================================
+2026-01-20 14:57:40 [INFO] Starting indicator selector analysis
+2026-01-20 14:57:40 [INFO] ================================================================================
+2026-01-20 14:57:40 [INFO] Loading SPY 1-minute data...
+2026-01-20 14:57:40 [INFO] ✓ Loaded 5,673 rows
+2026-01-20 14:57:40 [INFO]   Date range: 2025-12-29 09:30:00-05:00 to 2026-01-20 14:23:00-05:00
+2026-01-20 14:57:40 [INFO]   Columns: ['open', 'high', 'low', 'close', 'volume', 'dividends', 'stock splits', 'capital gains']
+2026-01-20 14:57:40 [INFO] 
+Computing technical indicators...
+2026-01-20 14:57:40 [INFO] ✓ Indicators computed.
+2026-01-20 14:57:40 [INFO] 
+Testing 21 indicators...
+2026-01-20 14:57:40 [INFO] Finding best indicator combinations for predicting 15-minute trends...
+2026-01-20 14:57:40 [INFO] Note: This will test many combinations and may take 5-10 minutes...
+2026-01-20 14:57:40 [INFO] Total combinations to test: 1561
+2026-01-20 14:57:40 [INFO] 
+Starting cross-validation and model training...
+2026-01-20 14:57:40 [INFO] Testing 21 combinations of size 1...
+2026-01-20 14:57:51 [INFO] Testing 210 combinations of size 2...
+2026-01-20 14:58:24 [INFO]   Progress: 200/1561 combinations tested (12.8%)
+2026-01-20 14:58:32 [INFO]   Progress: 100/1561 combinations tested (6.4%)
+2026-01-20 14:58:41 [INFO] Testing 1330 combinations of size 3...
+2026-01-20 14:59:18 [INFO]   Progress: 300/1561 combinations tested (19.2%)
+2026-01-20 14:59:25 [INFO]   Progress: 200/1561 combinations tested (12.8%)
+2026-01-20 14:59:43 [INFO] Testing 1330 combinations of size 3...
+2026-01-20 15:00:12 [INFO]   Progress: 400/1561 combinations tested (25.6%)
+2026-01-20 15:00:20 [INFO]   Progress: 300/1561 combinations tested (19.2%)
+2026-01-20 15:01:06 [INFO]   Progress: 500/1561 combinations tested (32.0%)
+2026-01-20 15:01:14 [INFO]   Progress: 400/1561 combinations tested (25.6%)
+2026-01-20 15:01:58 [INFO]   Progress: 600/1561 combinations tested (38.4%)
+2026-01-20 15:02:06 [INFO]   Progress: 500/1561 combinations tested (32.0%)
+2026-01-20 15:02:53 [INFO]   Progress: 700/1561 combinations tested (44.8%)
+2026-01-20 15:03:03 [INFO]   Progress: 600/1561 combinations tested (38.4%)
+2026-01-20 15:03:54 [INFO]   Progress: 800/1561 combinations tested (51.2%)
+2026-01-20 15:04:03 [INFO]   Progress: 700/1561 combinations tested (44.8%)
+2026-01-20 15:04:55 [INFO]   Progress: 900/1561 combinations tested (57.7%)
+2026-01-20 15:05:05 [INFO]   Progress: 800/1561 combinations tested (51.2%)
+2026-01-20 15:06:00 [INFO]   Progress: 1000/1561 combinations tested (64.1%)
+2026-01-20 15:06:08 [INFO]   Progress: 900/1561 combinations tested (57.7%)
+2026-01-20 15:06:56 [INFO]   Progress: 1100/1561 combinations tested (70.5%)
+2026-01-20 15:07:04 [INFO]   Progress: 1000/1561 combinations tested (64.1%)
+2026-01-20 15:07:51 [INFO]   Progress: 1200/1561 combinations tested (76.9%)
+2026-01-20 15:07:59 [INFO]   Progress: 1100/1561 combinations tested (70.5%)
+2026-01-20 15:08:47 [INFO]   Progress: 1300/1561 combinations tested (83.3%)
+2026-01-20 15:08:55 [INFO]   Progress: 1200/1561 combinations tested (76.9%)
+2026-01-20 15:09:43 [INFO]   Progress: 1400/1561 combinations tested (89.7%)
+2026-01-20 15:09:51 [INFO]   Progress: 1300/1561 combinations tested (83.3%)
+2026-01-20 15:10:40 [INFO]   Progress: 1500/1561 combinations tested (96.1%)
+2026-01-20 15:10:50 [INFO]   Progress: 1400/1561 combinations tested (89.7%)
+2026-01-20 15:11:17 [INFO] ✓ Analysis complete in 883.6 seconds (14.7 minutes)
+2026-01-20 15:11:17 [INFO] 
+================================================================================
+2026-01-20 15:11:17 [INFO] Top indicator combinations for predicting 15-minute SPY trends:
+2026-01-20 15:11:17 [INFO] ================================================================================
+2026-01-20 15:11:17 [INFO] 1. ['atr_14', 'macd_signal'] | F1: 0.3526 | Acc: 0.7372 | Size: 2
+2026-01-20 15:11:17 [INFO] 2. ['vwap', 'macd', 'macd_signal'] | F1: 0.3419 | Acc: 0.7346 | Size: 3
+2026-01-20 15:11:17 [INFO] 3. ['atr_14', 'high_low_ratio', 'macd_signal'] | F1: 0.3409 | Acc: 0.7346 | Size: 3
+2026-01-20 15:11:17 [INFO] 4. ['mom_5', 'atr_14', 'macd_signal'] | F1: 0.3399 | Acc: 0.7297 | Size: 3
+2026-01-20 15:11:17 [INFO] 5. ['atr_14', 'macd'] | F1: 0.3386 | Acc: 0.7153 | Size: 2
+2026-01-20 15:11:17 [INFO] 6. ['atr_14', 'macd', 'macd_signal'] | F1: 0.3359 | Acc: 0.7185 | Size: 3
+2026-01-20 15:11:17 [INFO] 7. ['atr_14', 'close_open_ratio', 'macd_signal'] | F1: 0.3333 | Acc: 0.7348 | Size: 3
+2026-01-20 15:11:17 [INFO] 8. ['atr_14', 'high_low_ratio', 'macd'] | F1: 0.3330 | Acc: 0.7223 | Size: 3
+2026-01-20 15:11:17 [INFO] 9. ['mom_10', 'atr_14', 'macd_signal'] | F1: 0.3329 | Acc: 0.7208 | Size: 3
+2026-01-20 15:11:17 [INFO] 10. ['mom_5', 'atr_14', 'macd'] | F1: 0.3309 | Acc: 0.7246 | Size: 3
+2026-01-20 15:11:17 [INFO] 
+🏆 Best combo: ['atr_14', 'macd_signal']
+2026-01-20 15:11:17 [INFO]    F1 Score: 0.3526
+2026-01-20 15:11:17 [INFO]    Accuracy: 0.7372
+2026-01-20 15:11:17 [INFO]    Precision: 0.4432
+2026-01-20 15:11:17 [INFO]    Recall: 0.3726
+2026-01-20 15:11:17 [INFO] 
+✅ Results saved to /Users/nate/quant/thats_my_quantv1/1_month_data/indicator_selection_results.csv
+2026-01-20 15:11:17 [INFO] ================================================================================
+2026-01-20 15:11:17 [INFO] Analysis complete!
+2026-01-20 15:11:17 [INFO] ================================================================================
+2026-01-20 15:11:42 [INFO]   Progress: 1500/1561 combinations tested (96.1%)
+2026-01-20 15:12:11 [INFO] ✓ Analysis complete in 871.6 seconds (14.5 minutes)
+2026-01-20 15:12:11 [INFO] 
+================================================================================
+2026-01-20 15:12:11 [INFO] Top indicator combinations for predicting 15-minute SPY trends:
+2026-01-20 15:12:11 [INFO] ================================================================================
+2026-01-20 15:12:11 [INFO] 1. ['atr_14', 'macd_signal'] | F1: 0.3526 | Acc: 0.7372 | Size: 2
+2026-01-20 15:12:11 [INFO] 2. ['vwap', 'macd', 'macd_signal'] | F1: 0.3419 | Acc: 0.7346 | Size: 3
+2026-01-20 15:12:11 [INFO] 3. ['atr_14', 'high_low_ratio', 'macd_signal'] | F1: 0.3409 | Acc: 0.7346 | Size: 3
+2026-01-20 15:12:11 [INFO] 4. ['mom_5', 'atr_14', 'macd_signal'] | F1: 0.3399 | Acc: 0.7297 | Size: 3
+2026-01-20 15:12:11 [INFO] 5. ['atr_14', 'macd'] | F1: 0.3386 | Acc: 0.7153 | Size: 2
+2026-01-20 15:12:11 [INFO] 6. ['atr_14', 'macd', 'macd_signal'] | F1: 0.3359 | Acc: 0.7185 | Size: 3
+2026-01-20 15:12:11 [INFO] 7. ['atr_14', 'close_open_ratio', 'macd_signal'] | F1: 0.3333 | Acc: 0.7348 | Size: 3
+2026-01-20 15:12:11 [INFO] 8. ['atr_14', 'high_low_ratio', 'macd'] | F1: 0.3330 | Acc: 0.7223 | Size: 3
+2026-01-20 15:12:11 [INFO] 9. ['mom_10', 'atr_14', 'macd_signal'] | F1: 0.3329 | Acc: 0.7208 | Size: 3
+2026-01-20 15:12:11 [INFO] 10. ['mom_5', 'atr_14', 'macd'] | F1: 0.3309 | Acc: 0.7246 | Size: 3
+2026-01-20 15:12:11 [INFO] 
+🏆 Best combo: ['atr_14', 'macd_signal']
+2026-01-20 15:12:11 [INFO]    F1 Score: 0.3526
+2026-01-20 15:12:11 [INFO]    Accuracy: 0.7372
+2026-01-20 15:12:11 [INFO]    Precision: 0.4432
+2026-01-20 15:12:11 [INFO]    Recall: 0.3726
+2026-01-20 15:12:11 [INFO] 
+✅ Results saved to /Users/nate/quant/thats_my_quantv1/1_month_data/indicator_selection_results.csv
+2026-01-20 15:12:11 [INFO] ================================================================================
+2026-01-20 15:12:11 [INFO] Analysis complete!
+2026-01-20 15:12:11 [INFO] ================================================================================

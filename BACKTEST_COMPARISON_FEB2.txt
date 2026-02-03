@@ -1,0 +1,63 @@
+================================================================================
+COMPLETE BACKTEST COMPARISON - February 2, 2026
+================================================================================
+
+Strategy                          | Trades | Win%  | Return  | W/L Ratio
+--------------------------------------------------------------------------------
+Original: MACD + ATR (indicators) |   86   | 22.1% |  -0.00% |   1.18x
+New: Pure Multi-Factor Greeks     |   31   | 32.3% |  +7.73% |   9.67x
+New: Greeks + Indicator Boost     |   27   | 29.6% |  +5.75% |   9.57x
+
+================================================================================
+KEY DIFFERENCES:
+================================================================================
+
+ORIGINAL (MACD + ATR):
+  • Entry: MACD signal change + ATR change only
+  • Uses 1-second SPY data with Greeks interpolation
+  • 86 trades total (not very selective)
+  • 22% win rate (LOW)
+  • Breakeven performance (-0.00%)
+  • W/L ratio only 1.18x (barely positive)
+  • 67 stop losses, only 4 profit targets hit
+
+NEW PURE MULTI-FACTOR:
+  • Entry: 6-factor Greeks scoring (Delta, Gamma, Momentum, Spread, Liquidity, IV)
+  • No traditional indicators
+  • 31 trades (64% fewer, much more selective)
+  • 32% win rate (45% BETTER)
+  • +7.73% return (from breakeven to PROFITABLE)
+  • W/L ratio 9.67x (8x BETTER risk/reward)
+  • Confluence requirement filters bad setups
+
+NEW WITH INDICATORS:
+  • Entry: Multi-factor Greeks + 15% boost when ATR+MACD align
+  • Best of both worlds approach
+  • 27 trades (most selective)
+  • 29.6% win rate
+  • +5.75% return
+  • W/L ratio 9.57x
+  • Indicators help slightly but Greeks do the heavy lifting
+
+================================================================================
+CONCLUSION:
+================================================================================
+
+The multi-factor Greeks approach is VASTLY superior to pure indicators:
+
+  ✓ 7.73% return vs 0.00% (from breakeven to profitable!)
+  ✓ 9.67x W/L ratio vs 1.18x (8x better risk/reward)
+  ✓ 32% win rate vs 22% (45% improvement)
+  ✓ More selective (31 vs 86 trades) = higher quality setups
+  ✓ 10 profit targets hit vs 4 (2.5x more winners reaching target)
+
+Adding indicators on top of Greeks actually REDUCES performance slightly
+(7.73% → 5.75%), suggesting the Greeks-based factors already capture the
+market dynamics that traditional indicators measure.
+
+RECOMMENDATION: Use Pure Multi-Factor Greeks strategy
+                 (backtest_15min_real_options.py)
+
+================================================================================
+TRADING WINDOW: 7:00 AM - 12:00 PM PST (10:00 AM - 3:00 PM EST)
+================================================================================

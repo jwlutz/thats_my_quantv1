@@ -416,6 +416,97 @@ class RiskParity(PositionSizer):
         )
 
 
+class SignalWeighted(PositionSizer):
+    """
+    Allocate position size based on signal strength.
+    
+    Stronger signals get larger positions, weaker signals get smaller positions.
+    Useful for strategies where entry conditions have varying confidence levels.
+    
+    Example: RSI-based strategy
+    - RSI = 20 (very oversold) → signal_strength = 1.0 → Full allocation
+    - RSI = 25 (oversold) → signal_strength = 0.75 → 75% allocation
+    - RSI = 30 (mildly oversold) → signal_strength = 0.5 → 50% allocation
+    
+    The signal_strength must be passed through the strategy's context or
+    calculated on-the-fly in the entry rule.
+    """
+    
+    def __init__(self, 
+                 base_dollar_amount: float,
+                 min_allocation_pct: float = 0.25,
+                 max_allocation_pct: float = 1.0):
+        """
+        Args:
+            base_dollar_amount: Base dollar amount for full (1.0) signal
+            min_allocation_pct: Minimum allocation as % of base (0.25 = 25%)
+            max_allocation_pct: Maximum allocation as % of base (1.0 = 100%)
+        
+        Raises:
+            ValueError: If parameters invalid
+        """
+        if base_dollar_amount <= 0:
+            raise ValueError(f"base_dollar_amount must be positive, got {base_dollar_amount}")
+        if not 0 < min_allocation_pct <= max_allocation_pct <= 2.0:
+            raise ValueError(f"Invalid allocation range: min={min_allocation_pct}, max={max_allocation_pct}")
+        
+        self.base_dollar_amount = base_dollar_amount
+        self.min_allocation_pct = min_allocation_pct
+        self.max_allocation_pct = max_allocation_pct
+    
+    def calculate_shares(self,
+                        price: float,
+                        available_cash: float,
+                        portfolio_value: float,
+                        portfolio: Optional['Portfolio'] = None,
+                        ticker: Optional[str] = None,
+                        signal_strength: float = 1.0) -> float:
+        """
+        Calculate shares based on signal strength.
+        
+        Args:
+            signal_strength: Float from 0.0 to 1.0 indicating signal confidence
+                           0.0 = weakest signal (min allocation)
+                           1.0 = strongest signal (max allocation)
+        """
+        if price <= 0:
+            raise ValueError(f"price must be positive, got {price}")
+        
+        # Clamp signal_strength to [0, 1]
+        signal_strength = max(0.0, min(1.0, signal_strength))
+        
+        # Scale allocation: min_pct at signal=0, max_pct at signal=1
+        allocation_pct = self.min_allocation_pct + \
+                        (self.max_allocation_pct - self.min_allocation_pct) * signal_strength
+        
+        # Calculate target amount
+        target_amount = self.base_dollar_amount * allocation_pct
+        
+        # Don't exceed available cash
+        actual_amount = min(target_amount, available_cash)
+        
+        if actual_amount <= 0:
+            return 0.0
+        
+        return actual_amount / price
+    
+    def to_dict(self) -> dict:
+        return {
+            'type': 'SignalWeighted',
+            'base_dollar_amount': self.base_dollar_amount,
+            'min_allocation_pct': self.min_allocation_pct,
+            'max_allocation_pct': self.max_allocation_pct
+        }
+    
+    @classmethod
+    def from_dict(cls, data: dict) -> 'SignalWeighted':
+        return cls(
+            base_dollar_amount=data['base_dollar_amount'],
+            min_allocation_pct=data.get('min_allocation_pct', 0.25),
+            max_allocation_pct=data.get('max_allocation_pct', 1.0)
+        )
+
+
 # Factory function for deserialization
 def create_position_sizer(data: dict) -> PositionSizer:
     """
@@ -448,5 +539,7 @@ def create_position_sizer(data: dict) -> PositionSizer:
         return FixedShares.from_dict(data)
     elif sizer_type == 'RiskParity':
         return RiskParity.from_dict(data)
+    elif sizer_type == 'SignalWeighted':
+        return SignalWeighted.from_dict(data)
     else:
         raise ValueError(f"Unknown position sizer type: {sizer_type}")

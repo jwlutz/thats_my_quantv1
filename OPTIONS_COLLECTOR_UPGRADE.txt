@@ -1,0 +1,97 @@
+═══════════════════════════════════════════════════════════════════════════════
+                    OPTIONS DATA COLLECTOR - UPGRADED
+═══════════════════════════════════════════════════════════════════════════════
+Date: January 22, 2026
+
+CHANGES MADE:
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Function Renamed: fetch_yf_option_calls() → fetch_yf_options()
+   
+2. Now Collects BOTH Calls and Puts:
+   - Old: Only call options
+   - New: Both calls AND puts
+
+3. Added Bid/Ask Prices:
+   - Old columns: symbol, date, expiration, strike, close
+   - New columns: symbol, date, expiration, strike, type, bid, ask, close
+   
+4. Type Column Added:
+   - "C" = Call option
+   - "P" = Put option
+
+TESTING RESULTS:
+═══════════════════════════════════════════════════════════════════════════════
+
+Manual test collection at 12:36 PM PST:
+✓ Fetched 996 rows total (vs ~200 previously)
+  - 498 calls
+  - 498 puts
+✓ Includes bid/ask prices
+✓ Multiple expirations (0-DTE, 1 week out, etc.)
+
+Sample data format:
+┌────────┬────────────┬────────────┬────────┬──────┬────────┬────────┬────────┐
+│ symbol │    date    │ expiration │ strike │ type │  bid   │  ask   │ close  │
+├────────┼────────────┼────────────┼────────┼──────┼────────┼────────┼────────┤
+│  SPY   │ 2026-01-22 │ 2026-01-22 │ 687.0  │  C   │  2.38  │  2.41  │  2.395 │
+│  SPY   │ 2026-01-22 │ 2026-01-22 │ 690.0  │  P   │  1.14  │  1.17  │  1.155 │
+└────────┴────────────┴────────────┴────────┴──────┴────────┴────────┴────────┘
+
+BACKWARD COMPATIBILITY:
+═══════════════════════════════════════════════════════════════════════════════
+
+⚠️  OLD DATA vs NEW DATA INCOMPATIBLE!
+
+Old snapshots (collected before this change):
+  - Missing 'type' column (can't distinguish calls from puts)
+  - Missing 'bid' and 'ask' columns
+  - Only contains calls
+
+New snapshots (collected after this change):
+  - Has 'type' column
+  - Has 'bid' and 'ask' columns
+  - Contains both calls and puts
+
+IMPACT ON EXISTING SCRIPTS:
+═══════════════════════════════════════════════════════════════════════════════
+
+Shell scripts (NO CHANGES NEEDED):
+✓ /Users/nate/run_snapshot_10am.sh
+✓ /Users/nate/run_snapshot_1230.sh
+✓ /Users/nate/run_snapshot_15min.sh
+
+Backtest scripts (NEED UPDATES):
+✗ backtest_real_options.py - needs to use 'type' column instead of assuming calls
+✗ demo_real_options.py - needs to use 'type' column
+
+NEXT STEPS:
+═══════════════════════════════════════════════════════════════════════════════
+
+1. ✓ Update options_data_collector.py (DONE)
+2. ✓ Test manually (DONE - working!)
+3. ⏳ Future collections will automatically use new format
+4. ⏳ Update backtest_real_options.py to:
+   - Read 'type' column
+   - Use 'bid' prices for entries (more realistic)
+   - Filter by option type (C/P) based on signal
+   - Test with BOTH call and put signals
+5. ⏳ Re-run backtest with full data once we have a complete trading day
+
+STORAGE IMPACT:
+═══════════════════════════════════════════════════════════════════════════════
+
+Old format: ~30 KB per snapshot (calls only)
+New format: ~60 KB per snapshot (calls + puts + bid/ask)
+
+Daily storage (27 snapshots):
+  Old: ~810 KB/day
+  New: ~1.6 MB/day
+
+Annual storage estimate:
+  Old: ~200 MB/year
+  New: ~400 MB/year
+  
+Still very manageable! 💾
+
+═══════════════════════════════════════════════════════════════════════════════

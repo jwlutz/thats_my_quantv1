@@ -1,0 +1,144 @@
+===============================================================================
+CRITICAL FINDING: Backtest Timing Mismatch
+Date: January 21, 2026
+===============================================================================
+
+YOU WERE RIGHT TO BE SUSPICIOUS!
+
+The "15-minute" decay showing -77% is NOT actually happening over 15 minutes.
+It's happening over 2.5 HOURS due to snapshot timing mismatches.
+
+===============================================================================
+THE PROBLEM
+===============================================================================
+
+Backtest logic:
+1. Signal at 11:15 AM → Load nearest snapshot → Gets 10:00 AM data
+2. Exit at 11:30 AM (15 min later) → Load nearest snapshot → Gets 12:30 PM data
+3. Calculates P&L as "15 minute hold"
+4. ACTUAL time between snapshots: 2.5 HOURS
+
+Example Trade (First losing trade):
+  Signal time:       2026-01-13 11:15:00
+  Intended exit:     2026-01-13 11:30:00  (15 minutes)
+  
+  Entry snapshot:    10:00 AM (1h 15m BEFORE signal)
+  Exit snapshot:     12:30 PM (1h AFTER intended exit)
+  REAL time gap:     2.5 HOURS
+  
+  Entry price:       $0.33
+  Exit price:        $0.07
+  Change:            -79%
+  
+  This is realistic for:
+  ✓ 2.5 hour hold (not 15 minutes)
+  ✓ 0-DTE option expiring same day
+  ✓ SPY moved from $694.09 → $693.58 (-$0.51)
+  ✓ Call went from ATM to OTM
+
+===============================================================================
+WHY THIS HAPPENED
+===============================================================================
+
+Data availability on Jan 13, 2026:
+  ✓ 10:00 AM snapshot exists
+  ✓ 12:30 PM snapshot exists
+  ✗ No 11:15 AM snapshot (15-min collection started Jan 21)
+  ✗ No 11:30 AM snapshot
+
+Backtest fallback logic:
+  - Try 15-min intraday snapshots first
+  - If not found, fall back to 10AM snapshot (for morning)
+  - If not found, fall back to 1230PM snapshot (for afternoon)
+  
+Result: Massive time gaps between "entry" and "exit" snapshots
+
+===============================================================================
+15-MINUTE COLLECTION STATUS (Jan 21)
+===============================================================================
+
+Scheduled: 26 snapshots/day (9:30 AM - 4:00 PM, every 15 min)
+Attempted: 13 collections
+Successful: 9 collections
+Failed: 4 collections (network errors at 11:02, 11:34, 11:52, 12:03)
+
+Successful collections today:
+  0930 ✓ (454 rows)
+  1001 ✓ (454 rows)
+  1023 ✓ (454 rows)
+  1031 ✓ (454 rows)
+  1045 ✓ (454 rows)
+  1102 ✗ Network error
+  1134 ✗ Network error
+  1152 ✗ Network error  
+  1203 ✗ Network error
+  1223 ✓ (454 rows)
+  1236 ✓ (400 rows - some expirations timed out)
+  1242 ✓ (454 rows)
+  1245 ✓ (454 rows)
+
+Note: Timestamps don't align perfectly with 15-min intervals
+(e.g., 1001, 1023, 1031 instead of 0945, 1000, 1015)
+This is likely due to launchd scheduling latency.
+
+===============================================================================
+WHAT THE -77% DECAY ACTUALLY MEANS
+===============================================================================
+
+Reported: -77% over "15 minutes"
+Reality: -77% over 2.5 HOURS on a 0-DTE option that went OTM
+
+This is actually REALISTIC:
+  - 0-DTE options lose value extremely fast
+  - $0.33 → $0.07 over 2.5 hours is normal for OTM 0-DTE
+  - The underlying moved against the position
+  - Time to expiration decreased from ~5.5 hours to ~3 hours
+
+===============================================================================
+IMPLICATIONS
+===============================================================================
+
+Current backtest results are INVALID because:
+  ✗ Not measuring 15-minute holds
+  ✗ Measuring random time gaps (15 min to 2.5 hours)
+  ✗ Can't distinguish between time decay and directional moves
+  ✗ Results mix intraday and multi-hour trades
+
+To get valid 15-minute results:
+  ✓ Need multiple trading days of 15-min data
+  ✓ Currently only have Jan 21 with 9 snapshots
+  ✓ Need Jan 22, 23, 24... to build dataset
+  ✓ Then re-run backtest on dates with proper coverage
+
+===============================================================================
+RECOMMENDATIONS
+===============================================================================
+
+SHORT TERM:
+1. Continue collecting 15-minute data for 1-2 weeks
+2. Once you have 5+ trading days with full coverage, re-run backtest
+3. That will show ACTUAL 15-minute performance
+
+MEDIUM TERM:
+4. Fix launchd timing so snapshots align better (9:30, 9:45, 10:00...)
+5. Add retry logic for network failures (4 failures today = 15% loss)
+6. Monitor collection success rate
+
+LONG TERM:
+7. Test with 7-14 DTE options (not 0-DTE)
+8. Test longer holding periods (1-4 hours)
+9. The 2-strike OTM filter is working great - keep it!
+
+===============================================================================
+BOTTOM LINE
+===============================================================================
+
+Your intuition was CORRECT - the decay numbers seemed too extreme for 15 minutes.
+
+The backtest is accidentally measuring 2.5-hour gaps, not 15-minute gaps.
+Once you have proper 15-minute data coverage, results will be accurate.
+
+The -77% decay is realistic for 2.5 hours on 0-DTE options.
+True 15-minute decay would likely be -5% to -15% (still bad, but not -77%).
+
+===============================================================================

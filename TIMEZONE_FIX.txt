@@ -1,0 +1,130 @@
+===============================================================================
+TIMEZONE FIX - January 21, 2026
+===============================================================================
+
+🚨 CRITICAL ISSUE DISCOVERED AND FIXED 🚨
+
+PROBLEM:
+Your 15-minute options collection was running in PST, but scheduled for
+EST market hours. This caused you to MISS the first 3 hours of trading
+and attempt to collect data 3 hours AFTER market close.
+
+Original Schedule (WRONG):
+  9:30 AM - 4:00 PM PST
+  = 12:30 PM - 7:00 PM EST ⚠️
+  = Missing 9:30 AM - 12:30 PM EST (50% of trading day!)
+
+Corrected Schedule (RIGHT):
+  6:30 AM - 1:00 PM PST  
+  = 9:30 AM - 4:00 PM EST ✅
+  = Full market day coverage
+
+===============================================================================
+ANSWERS TO YOUR QUESTIONS
+===============================================================================
+
+1. Will this program run on the weekend?
+   ✅ NO - It's configured for weekdays only (Monday-Friday)
+   This is CORRECT since markets are closed on weekends.
+
+2. What timezone is it using?
+   ⚠️ FIXED - Was using PST times for EST schedule
+   ✅ NOW - Uses PST times that align with EST market hours
+
+===============================================================================
+WHAT WAS HAPPENING TODAY (Jan 21)
+===============================================================================
+
+Today's collections (BEFORE fix):
+  0930 PST = 12:30 PM EST ✅ (collected, but 3 hours late)
+  1001 PST = 01:01 PM EST ✅ (near market close)
+  1023 PST = 01:23 PM EST ❌ (after market close!)
+  1031 PST = 01:31 PM EST ❌ (after market close!)
+  ... all afternoon collections were AFTER close
+  
+Market actually closes at 1:00 PM PST (4:00 PM EST)
+
+What you MISSED today (6:30 AM - 9:30 AM PST):
+  - Market open (9:30 AM EST)
+  - First 3 hours of trading
+  - ~12-15 snapshots worth of data
+  - 50% of the trading day!
+
+===============================================================================
+NEW SCHEDULE (EFFECTIVE TOMORROW)
+===============================================================================
+
+Collection times (PST):
+  Morning:   6:30, 6:45, 7:00, 7:15, 7:30, 7:45 AM
+  Mid-morn:  8:00, 8:15, 8:30, 8:45 AM
+  Late-morn: 9:00, 9:15, 9:30, 9:45 AM
+  Midday:    10:00, 10:15, 10:30, 10:45 AM
+  Noon:      11:00, 11:15, 11:30, 11:45 AM
+  Afternoon: 12:00, 12:15, 12:30, 12:45 PM
+  Close:     1:00 PM (market close)
+
+Total: 27 snapshots per trading day
+Weekdays: Monday - Friday only
+Coverage: Full trading day (9:30 AM - 4:00 PM EST)
+
+===============================================================================
+VALIDATION
+===============================================================================
+
+✅ Corrected plist created with 135 schedule entries (27 times × 5 days)
+✅ Unloaded old schedule
+✅ Loaded new schedule
+✅ Covers 6:30 AM - 1:00 PM PST = 9:30 AM - 4:00 PM EST
+✅ Weekdays only (no weekend runs)
+
+Next collection: Tomorrow (Jan 22) at 6:30 AM PST (9:30 AM EST)
+
+===============================================================================
+IMPLICATIONS FOR BACKTESTING
+===============================================================================
+
+Today's data (Jan 21):
+  - Only captured last ~1 hour of trading (most after close)
+  - Not useful for backtesting
+  - Wait for tomorrow's full-day collection
+
+Tomorrow onwards (Jan 22+):
+  - Will capture full trading day (6:30 AM - 1:00 PM PST)
+  - 27 snapshots per day
+  - Proper coverage for 15-minute strategy testing
+  - After 5 trading days, you'll have excellent dataset
+
+===============================================================================
+ACTION ITEMS
+===============================================================================
+
+✅ COMPLETED:
+  1. Identified timezone mismatch
+  2. Created corrected schedule (6:30 AM - 1:00 PM PST)
+  3. Updated and loaded new plist file
+  4. Verified schedule is active
+
+⏳ PENDING:
+  1. Wait for tomorrow (Jan 22) morning collection at 6:30 AM PST
+  2. Monitor /Users/nate/options_snapshot_15min.log
+  3. Verify data collected at proper times
+  4. After 5 days, re-run backtest with proper data coverage
+
+===============================================================================
+MONITORING
+===============================================================================
+
+Check collection status:
+  tail -f /Users/nate/options_snapshot_15min.log
+
+Expected log entries tomorrow:
+  [Thu Jan 22 06:30:XX PST 2026] start 15-min snapshot at 0630
+  [Thu Jan 22 06:45:XX PST 2026] start 15-min snapshot at 0645
+  ... continuing through 1:00 PM PST
+
+If you see "DNS Error" or network failures:
+  - Normal (Yahoo Finance can be flaky)
+  - Retry logic could be added
+  - ~70-80% success rate is typical
+
+===============================================================================
