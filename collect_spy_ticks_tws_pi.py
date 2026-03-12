@@ -41,7 +41,7 @@ from ibapi.common import TickerId
 
 # IB Gateway connection (runs locally on the Pi)
 GW_HOST = '127.0.0.1'
-GW_PORT = 4001            # 4001 = IB Gateway paper, 4002 = live
+GW_PORT = 4002            # 4002 = IB Gateway paper, 4001 = live
 CLIENT_ID = 10
 
 # Data directory — matches existing Pi structure

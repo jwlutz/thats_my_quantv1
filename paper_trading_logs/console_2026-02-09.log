@@ -1,0 +1,99 @@
+[10:33:03] ======================================================================
+[10:33:03]   SPY OPTIONS SCALPER — PAPER TRADING
+[10:33:03] ======================================================================
+[10:33:03]   Mode:     DRY RUN (no orders)
+[10:33:03]   Capital:  $100,000
+[10:33:03]   Sizing:   5.0-10.0%
+[10:33:03]   Signal:   ≥ 0.36
+[10:33:03]   Targets:  +30.0% / -5.0%
+[10:33:03]   Hold:     900s max (15 min)
+[10:33:03]   Cooldown: 60s
+[10:33:03]   Window:   10:00 — 15:00 ET
+[10:33:03]   Connect:  127.0.0.1:7497
+[10:33:03] ======================================================================
+[10:33:03] 
+[10:33:03] Connecting to TWS/Gateway...
+[10:33:03]   ERROR 502 (req=-1): Couldn't connect to TWS. Confirm that "Enable ActiveX and Socket EClients" 
+is enabled and connection port is the same as "Socket Port" on the 
+TWS "Edit->Global Configuration...->API->Settings" menu. Live Trading ports: 
+TWS: 7496; IB Gateway: 4001. Simulated Trading ports for new installations 
+of version 954.1 or newer:  TWS: 7497; IB Gateway: 4002
+[10:33:03] ✗ Connection closed
+[10:34:07] ======================================================================
+[10:34:07]   SPY OPTIONS SCALPER — PAPER TRADING
+[10:34:07] ======================================================================
+[10:34:07]   Mode:     DRY RUN (no orders)
+[10:34:07]   Capital:  $100,000
+[10:34:07]   Sizing:   5.0-10.0%
+[10:34:07]   Signal:   ≥ 0.36
+[10:34:07]   Targets:  +30.0% / -5.0%
+[10:34:07]   Hold:     900s max (15 min)
+[10:34:07]   Cooldown: 60s
+[10:34:07]   Window:   10:00 — 15:00 ET
+[10:34:07]   Connect:  127.0.0.1:7497
+[10:34:07] ======================================================================
+[10:34:07] 
+[10:34:07] Connecting to TWS/Gateway...
+[10:34:07] ✓ Connected to TWS (next order ID: 1)
+[10:34:07] ✓ Subscribed to SPY market data
+[10:34:07] Waiting for SPY price...
+[10:34:07]   ERROR 10089 (req=100): Requested market data requires additional subscription for API. See link in 'Market Data Connections' dialog for more details.SPY ARCA/TOP/ALL
+[10:34:37] ✗ No SPY price received. Check market data permissions.
+[10:38:16] ======================================================================
+[10:38:16]   SPY OPTIONS SCALPER — PAPER TRADING
+[10:38:16] ======================================================================
+[10:38:16]   Mode:     DRY RUN (no orders)
+[10:38:16]   Capital:  $100,000
+[10:38:16]   Sizing:   5.0-10.0%
+[10:38:16]   Signal:   ≥ 0.36
+[10:38:16]   Targets:  +30.0% / -5.0%
+[10:38:16]   Hold:     900s max (15 min)
+[10:38:16]   Cooldown: 60s
+[10:38:16]   Window:   10:00 — 15:00 ET
+[10:38:16]   Connect:  127.0.0.1:7497
+[10:38:16] ======================================================================
+[10:38:16] 
+[10:38:16] Connecting to TWS/Gateway...
+[10:38:16] ✓ Connected to TWS (next order ID: 1)
+[10:38:16] ✓ Requested delayed market data (will auto-upgrade to live if subscribed)
+[10:38:16] ✓ Subscribed to SPY market data
+[10:38:16] Waiting for SPY price...
+[10:38:17]   ERROR 10089 (req=100): Requested market data requires additional subscription for API. See link in 'Market Data Connections' dialog for more details.SPY ARCA/TOP/ALL
+[10:38:47] ✗ No SPY price received. Check market data permissions.
+[10:38:53] ======================================================================
+[10:38:53]   SPY OPTIONS SCALPER — PAPER TRADING
+[10:38:53] ======================================================================
+[10:38:53]   Mode:     DRY RUN (no orders)
+[10:38:53]   Capital:  $100,000
+[10:38:53]   Sizing:   5.0-10.0%
+[10:38:53]   Signal:   ≥ 0.36
+[10:38:53]   Targets:  +30.0% / -5.0%
+[10:38:53]   Hold:     900s max (15 min)
+[10:38:53]   Cooldown: 60s
+[10:38:53]   Window:   10:00 — 15:00 ET
+[10:38:53]   Connect:  127.0.0.1:7497
+[10:38:53] ======================================================================
+[10:38:53] 
+[10:38:53] Connecting to TWS/Gateway...
+[10:38:53]   ERROR 326 (req=-1): Unable to connect as the client id is already in use. Retry with a unique client id.
+[10:38:53] ✗ Connection closed
+[10:40:59] ======================================================================
+[10:40:59]   SPY OPTIONS SCALPER — PAPER TRADING
+[10:40:59] ======================================================================
+[10:40:59]   Mode:     DRY RUN (no orders)
+[10:40:59]   Capital:  $100,000
+[10:40:59]   Sizing:   5.0-10.0%
+[10:40:59]   Signal:   ≥ 0.36
+[10:40:59]   Targets:  +30.0% / -5.0%
+[10:40:59]   Hold:     900s max (15 min)
+[10:40:59]   Cooldown: 60s
+[10:40:59]   Window:   10:00 — 15:00 ET
+[10:40:59]   Connect:  127.0.0.1:7497
+[10:40:59] ======================================================================
+[10:40:59] 
+[10:40:59] Connecting to TWS/Gateway...
+[10:40:59] ✓ Connected to TWS (next order ID: 1)
+[10:40:59] ✓ Requested delayed-frozen market data (will auto-upgrade if subscribed)
+[10:40:59] ✓ Subscribed to SPY market data
+[10:40:59] Waiting for SPY price...
+[10:41:30] ✗ No SPY price received. Check market data permissions.

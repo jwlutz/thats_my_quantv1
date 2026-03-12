@@ -1,0 +1,34 @@
+[14:02:22] ======================================================================
+[14:02:22]   SPY OPTIONS SCALPER — PAPER TRADING
+[14:02:22] ======================================================================
+[14:02:22]   Mode:     DRY RUN (no orders)
+[14:02:22]   Capital:  $100,000
+[14:02:22]   Sizing:   5.0-10.0%
+[14:02:22]   Signal:   ≥ 0.36
+[14:02:22]   Targets:  +30.0% / -5.0%
+[14:02:22]   Hold:     900s max (15 min)
+[14:02:22]   Cooldown: 60s
+[14:02:22]   Window:   10:00 — 15:00 ET
+[14:02:22]   Connect:  127.0.0.1:7497
+[14:02:22] ======================================================================
+[14:02:22] 
+[14:02:22] Connecting to TWS/Gateway...
+[14:02:22] ✓ Connected to TWS (next order ID: 1)
+[14:02:22] ✓ Requested delayed-frozen market data (will auto-upgrade if subscribed)
+[14:02:22] ✓ Subscribed to SPY market data
+[14:02:22] Waiting for SPY price...
+[14:02:22]   📡 Market data type for req 100: LIVE
+[14:02:52] ✗ No SPY price received after 30s.
+[14:02:52] 
+[14:02:52]   To fix this, subscribe to market data in IBKR Account Management:
+[14:02:52]   1. Log into https://www.interactivebrokers.com
+[14:02:52]   2. Go to: Settings → User Settings → Market Data Subscriptions
+[14:02:52]   3. Subscribe to 'US Securities Snapshot and Futures Value Bundle'
+[14:02:52]      (free for paper accounts linked to a funded live account)
+[14:02:52]   4. OR subscribe to 'CBOE One' (free) for basic delayed data
+[14:02:52]   5. Restart TWS after subscribing
+[14:02:52] 
+[14:02:52]   Alternatively, in TWS go to:
+[14:02:52]   Edit → Global Configuration → API → Settings
+[14:02:52]   and check 'Enable Active X and Socket Clients'
+[14:02:52] ✗ Connection closed

@@ -1,0 +1,163 @@
+[12:12:49] Computing indicators (ATR-14, MACD) on 1-minute bars...
+[12:12:49]   Indicator boost active for 4,380 / 21,600 seconds
+[12:12:49] ======================================================================
+[12:12:49]   SPY OPTIONS SCALPER — REPLAY MODE
+[12:12:49] ======================================================================
+[12:12:49]   Date:     2026-02-06
+[12:12:49]   Mode:     FAST (instant)
+[12:12:49]   Capital:  $100,000
+[12:12:49]   Sizing:   5.0-10.0%
+[12:12:49]   Signal:   ≥ 0.36
+[12:12:49]   Targets:  +30.0% / -5.0%
+[12:12:49]   Hold:     900s max (15 min)
+[12:12:49]   Cooldown: 60s
+[12:12:49]   Window:   10:00 — 15:00 ET
+[12:12:49]   Bars:     21,600 1-second bars
+[12:12:49] ======================================================================
+[12:12:49] 
+[10:05:59]   🎯 SIGNAL: PUT | SPY $684.22 | Strike $689.0 | Signal 0.822 | Delta -0.69 | Mark $6.71 | 12 contracts | 
+[10:11:07]   ❌ LOSS: PUT $689.0 | $6.71 → $6.37 (-5.0%) | 12x | Net: $-418 | Hold: 308s | Stop Loss (-5.1%)
+[10:12:07]   🎯 SIGNAL: CALL | SPY $684.94 | Strike $677.0 | Signal 0.788 | Delta 0.71 | Mark $10.03 | 8 contracts | 
+[10:15:44]   ❌ LOSS: CALL $677.0 | $10.03 → $9.53 (-5.0%) | 8x | Net: $-412 | Hold: 217s | Stop Loss (-5.0%)
+[10:16:44]   🎯 SIGNAL: PUT | SPY $683.65 | Strike $687.0 | Signal 0.886 | Delta -0.70 | Mark $3.82 | 23 contracts | 
+[10:17:11]   ❌ LOSS: PUT $687.0 | $3.82 → $3.63 (-5.0%) | 23x | Net: $-469 | Hold: 27s | Stop Loss (-5.1%)
+[10:18:11]   🎯 SIGNAL: PUT | SPY $683.94 | Strike $687.0 | Signal 0.977 | Delta -0.71 | Mark $3.19 | 30 contracts | BOOST
+[10:18:34]   ❌ LOSS: PUT $687.0 | $3.19 → $3.03 (-5.0%) | 30x | Net: $-518 | Hold: 23s | Stop Loss (-5.2%)
+[10:19:34]   🎯 SIGNAL: CALL | SPY $684.88 | Strike $677.0 | Signal 0.787 | Delta 0.71 | Mark $8.33 | 9 contracts | 
+[10:29:47]   ❌ LOSS: CALL $677.0 | $8.33 → $7.91 (-5.0%) | 9x | Net: $-387 | Hold: 613s | Stop Loss (-5.0%)
+[10:30:00]   📊 SPY $685.61 | Bar 1,801/21,600 | Trades: 5 (0W/5L) | P&L: $-2,203 | Capital: $97,797
+[10:30:47]   🎯 SIGNAL: CALL | SPY $685.34 | Strike $680.0 | Signal 0.921 | Delta 0.71 | Mark $7.57 | 12 contracts | 
+[10:31:50]   ❌ LOSS: CALL $680.0 | $7.57 → $7.19 (-5.0%) | 12x | Net: $-470 | Hold: 63s | Stop Loss (-5.1%)
+[10:32:50]   🎯 SIGNAL: PUT | SPY $685.55 | Strike $690.0 | Signal 0.686 | Delta -0.70 | Mark $8.74 | 8 contracts | 
+[10:43:25]   ✅ WIN: PUT $690.0 | $8.74 → $11.37 (+30.0%) | 8x | Net: $+2,088 | Hold: 635s | Profit Target (30.0%)
+[10:44:25]   🎯 SIGNAL: CALL | SPY $686.37 | Strike $682.0 | Signal 0.801 | Delta 0.71 | Mark $3.94 | 21 contracts | 
+[10:44:50]   ❌ LOSS: CALL $682.0 | $3.94 → $3.74 (-5.0%) | 21x | Net: $-441 | Hold: 25s | Stop Loss (-5.2%)
+[10:45:50]   🎯 SIGNAL: CALL | SPY $686.56 | Strike $684.0 | Signal 0.795 | Delta 0.70 | Mark $4.25 | 19 contracts | 
+[10:47:37]   ✅ WIN: CALL $684.0 | $4.25 → $5.53 (+30.0%) | 19x | Net: $+2,399 | Hold: 107s | Profit Target (30.0%)
+[10:48:37]   🎯 SIGNAL: CALL | SPY $686.44 | Strike $684.0 | Signal 0.745 | Delta 0.70 | Mark $6.24 | 12 contracts | 
+[10:54:35]   ✅ WIN: CALL $684.0 | $6.24 → $8.12 (+30.0%) | 12x | Net: $+2,232 | Hold: 358s | Profit Target (30.0%)
+[10:55:35]   🎯 SIGNAL: PUT | SPY $684.67 | Strike $689.0 | Signal 0.905 | Delta -0.71 | Mark $5.71 | 16 contracts | 
+[10:56:01]   ❌ LOSS: PUT $689.0 | $5.71 → $5.42 (-5.0%) | 16x | Net: $-478 | Hold: 26s | Stop Loss (-5.1%)
+[10:57:01]   🎯 SIGNAL: CALL | SPY $685.48 | Strike $679.0 | Signal 0.749 | Delta 0.70 | Mark $7.21 | 11 contracts | 
+[10:57:46]   ❌ LOSS: CALL $679.0 | $7.21 → $6.85 (-5.0%) | 11x | Net: $-411 | Hold: 45s | Stop Loss (-5.1%)
+[10:58:46]   🎯 SIGNAL: CALL | SPY $685.73 | Strike $679.0 | Signal 0.816 | Delta 0.70 | Mark $6.35 | 13 contracts | 
+[10:59:25]   ❌ LOSS: CALL $679.0 | $6.35 → $6.04 (-5.0%) | 13x | Net: $-430 | Hold: 39s | Stop Loss (-5.0%)
+[11:00:00]   📊 SPY $685.73 | Bar 3,601/21,600 | Trades: 13 (3W/10L) | P&L: $+2,287 | Capital: $102,287
+[11:00:25]   🎯 SIGNAL: CALL | SPY $685.61 | Strike $682.0 | Signal 0.888 | Delta 0.70 | Mark $5.87 | 15 contracts | 
+[11:08:19]   ❌ LOSS: CALL $682.0 | $5.87 → $5.57 (-5.0%) | 15x | Net: $-460 | Hold: 474s | Stop Loss (-5.0%)
+[11:09:19]   🎯 SIGNAL: CALL | SPY $687.10 | Strike $682.0 | Signal 0.814 | Delta 0.70 | Mark $5.10 | 17 contracts | 
+[11:09:52]   ❌ LOSS: CALL $682.0 | $5.10 → $4.84 (-5.0%) | 17x | Net: $-455 | Hold: 33s | Stop Loss (-5.1%)
+[11:10:52]   🎯 SIGNAL: CALL | SPY $687.31 | Strike $684.0 | Signal 0.796 | Delta 0.70 | Mark $5.06 | 16 contracts | 
+[11:25:52]   ✅ WIN: CALL $684.0 | $5.06 → $5.09 (+0.7%) | 16x | Net: $+37 | Hold: 900s | Time Limit (900s, P&L +0.7%)
+[11:26:52]   🎯 SIGNAL: PUT | SPY $686.99 | Strike $695.0 | Signal 0.659 | Delta -0.70 | Mark $10.06 | 7 contracts | 
+[11:28:17]   ❌ LOSS: PUT $695.0 | $10.06 → $9.56 (-5.0%) | 7x | Net: $-361 | Hold: 85s | Stop Loss (-5.0%)
+[11:30:00]   📊 SPY $687.12 | Bar 5,401/21,600 | Trades: 17 (4W/13L) | P&L: $+1,048 | Capital: $101,048
+[11:31:02]   🎯 SIGNAL: CALL | SPY $687.31 | Strike $683.0 | Signal 0.695 | Delta 0.71 | Mark $5.73 | 13 contracts | 
+[11:31:50]   ❌ LOSS: CALL $683.0 | $5.73 → $5.44 (-5.0%) | 13x | Net: $-389 | Hold: 48s | Stop Loss (-5.1%)
+[11:32:50]   🎯 SIGNAL: CALL | SPY $687.43 | Strike $683.0 | Signal 0.758 | Delta 0.70 | Mark $5.08 | 16 contracts | 
+[11:33:32]   ❌ LOSS: CALL $683.0 | $5.08 → $4.82 (-5.0%) | 16x | Net: $-427 | Hold: 42s | Stop Loss (-5.0%)
+[11:34:32]   🎯 SIGNAL: CALL | SPY $687.54 | Strike $683.0 | Signal 0.871 | Delta 0.69 | Mark $4.46 | 20 contracts | 
+[11:38:04]   ✅ WIN: CALL $683.0 | $4.46 → $5.80 (+30.0%) | 20x | Net: $+2,650 | Hold: 212s | Profit Target (30.1%)
+[11:39:04]   🎯 SIGNAL: CALL | SPY $687.63 | Strike $685.0 | Signal 0.757 | Delta 0.71 | Mark $6.29 | 13 contracts | 
+[11:46:44]   ❌ LOSS: CALL $685.0 | $6.29 → $5.98 (-5.0%) | 13x | Net: $-426 | Hold: 460s | Stop Loss (-5.0%)
+[11:47:44]   🎯 SIGNAL: PUT | SPY $687.62 | Strike $693.0 | Signal 0.713 | Delta -0.70 | Mark $6.34 | 12 contracts | 
+[11:49:05]   ❌ LOSS: PUT $693.0 | $6.34 → $6.02 (-5.0%) | 12x | Net: $-396 | Hold: 81s | Stop Loss (-5.0%)
+[11:50:05]   🎯 SIGNAL: CALL | SPY $687.80 | Strike $685.0 | Signal 0.736 | Delta 0.70 | Mark $4.31 | 18 contracts | 
+[11:52:35]   ✅ WIN: CALL $685.0 | $4.31 → $5.60 (+30.0%) | 18x | Net: $+2,303 | Hold: 150s | Profit Target (30.1%)
+[11:53:35]   🎯 SIGNAL: CALL | SPY $687.89 | Strike $685.0 | Signal 0.743 | Delta 0.71 | Mark $6.12 | 13 contracts | 
+[11:56:57]   ❌ LOSS: CALL $685.0 | $6.12 → $5.82 (-5.0%) | 13x | Net: $-415 | Hold: 202s | Stop Loss (-5.1%)
+[11:57:57]   🎯 SIGNAL: PUT | SPY $687.25 | Strike $693.0 | Signal 0.723 | Delta -0.70 | Mark $6.24 | 13 contracts | 
+[11:59:27]   ❌ LOSS: PUT $693.0 | $6.24 → $5.93 (-5.0%) | 13x | Net: $-423 | Hold: 90s | Stop Loss (-5.0%)
+[12:00:00]   📊 SPY $687.49 | Bar 7,201/21,600 | Trades: 25 (6W/19L) | P&L: $+3,525 | Capital: $103,525
+[12:00:27]   🎯 SIGNAL: PUT | SPY $687.44 | Strike $692.0 | Signal 0.673 | Delta -0.70 | Mark $5.88 | 13 contracts | 
+[12:11:58]   ❌ LOSS: PUT $692.0 | $5.88 → $5.58 (-5.0%) | 13x | Net: $-399 | Hold: 691s | Stop Loss (-5.1%)
+[12:12:58]   🎯 SIGNAL: CALL | SPY $687.92 | Strike $684.0 | Signal 0.916 | Delta 0.71 | Mark $5.17 | 18 contracts | BOOST
+[12:13:43]   ❌ LOSS: CALL $684.0 | $5.17 → $4.91 (-5.0%) | 18x | Net: $-488 | Hold: 45s | Stop Loss (-5.0%)
+[12:15:15]   🎯 SIGNAL: CALL | SPY $687.87 | Strike $685.0 | Signal 0.746 | Delta 0.70 | Mark $4.46 | 18 contracts | 
+[12:30:00]   📊 SPY $688.50 | Bar 9,001/21,600 | Trades: 27 (6W/21L) | P&L: $+2,638 | Capital: $102,638 | IN TRADE: CALL $685.0 +19.2% (885s)
+[12:30:15]   ✅ WIN: CALL $685.0 | $4.46 → $5.33 (+19.3%) | 18x | Net: $+1,530 | Hold: 900s | Time Limit (900s, P&L +19.3%)
+[12:31:15]   🎯 SIGNAL: CALL | SPY $688.56 | Strike $685.0 | Signal 0.837 | Delta 0.70 | Mark $5.36 | 16 contracts | 
+[12:39:15]   ✅ WIN: CALL $685.0 | $5.36 → $6.96 (+30.0%) | 16x | Net: $+2,550 | Hold: 480s | Profit Target (30.0%)
+[12:40:15]   🎯 SIGNAL: PUT | SPY $688.14 | Strike $691.0 | Signal 0.756 | Delta -0.69 | Mark $4.13 | 20 contracts | 
+[12:48:17]   ✅ WIN: PUT $691.0 | $4.13 → $5.36 (+30.0%) | 20x | Net: $+2,450 | Hold: 482s | Profit Target (30.0%)
+[12:49:17]   🎯 SIGNAL: CALL | SPY $688.79 | Strike $684.0 | Signal 0.832 | Delta 0.71 | Mark $5.88 | 16 contracts | 
+[12:50:25]   ❌ LOSS: CALL $684.0 | $5.88 → $5.58 (-5.0%) | 16x | Net: $-491 | Hold: 68s | Stop Loss (-5.1%)
+[12:51:25]   🎯 SIGNAL: CALL | SPY $688.95 | Strike $685.0 | Signal 0.919 | Delta 0.70 | Mark $5.08 | 20 contracts | BOOST
+[12:51:56]   ❌ LOSS: CALL $685.0 | $5.08 → $4.83 (-5.0%) | 20x | Net: $-534 | Hold: 31s | Stop Loss (-5.0%)
+[12:52:56]   🎯 SIGNAL: CALL | SPY $689.25 | Strike $685.0 | Signal 0.976 | Delta 0.69 | Mark $4.33 | 24 contracts | BOOST
+[12:53:23]   ❌ LOSS: CALL $685.0 | $4.33 → $4.12 (-5.0%) | 24x | Net: $-551 | Hold: 27s | Stop Loss (-5.1%)
+[12:54:23]   🎯 SIGNAL: CALL | SPY $689.27 | Strike $685.0 | Signal 0.808 | Delta 0.69 | Mark $3.62 | 25 contracts | 
+[12:54:46]   ❌ LOSS: CALL $685.0 | $3.62 → $3.44 (-5.0%) | 25x | Net: $-485 | Hold: 23s | Stop Loss (-5.2%)
+[12:55:46]   🎯 SIGNAL: CALL | SPY $689.07 | Strike $687.0 | Signal 0.804 | Delta 0.69 | Mark $3.71 | 24 contracts | 
+[12:57:56]   ✅ WIN: CALL $687.0 | $3.71 → $4.82 (+30.0%) | 24x | Net: $+2,639 | Hold: 130s | Profit Target (30.0%)
+[12:59:35]   🎯 SIGNAL: CALL | SPY $689.06 | Strike $687.0 | Signal 0.740 | Delta 0.71 | Mark $5.67 | 15 contracts | 
+[13:00:00]   📊 SPY $688.97 | Bar 10,801/21,600 | Trades: 35 (10W/25L) | P&L: $+9,747 | Capital: $109,747 | IN TRADE: CALL $687.0 +3.8% (25s)
+[13:01:10]   ❌ LOSS: CALL $687.0 | $5.67 → $5.39 (-5.0%) | 15x | Net: $-445 | Hold: 95s | Stop Loss (-5.0%)
+[13:02:10]   🎯 SIGNAL: CALL | SPY $689.22 | Strike $685.0 | Signal 0.753 | Delta 0.71 | Mark $4.96 | 17 contracts | 
+[13:02:45]   ❌ LOSS: CALL $685.0 | $4.96 → $4.71 (-5.0%) | 17x | Net: $-444 | Hold: 35s | Stop Loss (-5.0%)
+[13:03:45]   🎯 SIGNAL: CALL | SPY $689.32 | Strike $685.0 | Signal 0.783 | Delta 0.70 | Mark $4.28 | 21 contracts | 
+[13:04:15]   ❌ LOSS: CALL $685.0 | $4.28 → $4.07 (-5.0%) | 21x | Net: $-477 | Hold: 30s | Stop Loss (-5.0%)
+[13:05:15]   🎯 SIGNAL: CALL | SPY $689.46 | Strike $687.0 | Signal 0.786 | Delta 0.70 | Mark $3.72 | 24 contracts | 
+[13:07:33]   ❌ LOSS: CALL $687.0 | $3.72 → $3.54 (-5.0%) | 24x | Net: $-478 | Hold: 138s | Stop Loss (-5.0%)
+[13:08:33]   🎯 SIGNAL: PUT | SPY $689.07 | Strike $693.0 | Signal 0.656 | Delta -0.69 | Mark $6.26 | 12 contracts | 
+[13:21:24]   ❌ LOSS: PUT $693.0 | $6.26 → $5.95 (-5.0%) | 12x | Net: $-391 | Hold: 771s | Stop Loss (-5.0%)
+[13:22:24]   🎯 SIGNAL: CALL | SPY $689.11 | Strike $685.0 | Signal 0.811 | Delta 0.71 | Mark $6.63 | 13 contracts | 
+[13:26:46]   ❌ LOSS: CALL $685.0 | $6.63 → $6.30 (-5.0%) | 13x | Net: $-448 | Hold: 262s | Stop Loss (-5.1%)
+[13:27:46]   🎯 SIGNAL: PUT | SPY $688.81 | Strike $693.0 | Signal 0.775 | Delta -0.71 | Mark $5.32 | 16 contracts | 
+[13:30:00]   📊 SPY $688.96 | Bar 12,601/21,600 | Trades: 41 (10W/31L) | P&L: $+7,065 | Capital: $107,065 | IN TRADE: PUT $693.0 -0.5% (134s)
+[13:31:32]   ❌ LOSS: PUT $693.0 | $5.32 → $5.05 (-5.0%) | 16x | Net: $-446 | Hold: 226s | Stop Loss (-5.0%)
+[13:32:32]   🎯 SIGNAL: CALL | SPY $689.10 | Strike $686.0 | Signal 0.754 | Delta 0.70 | Mark $6.03 | 14 contracts | 
+[13:46:19]   ❌ LOSS: CALL $686.0 | $6.03 → $5.72 (-5.0%) | 14x | Net: $-440 | Hold: 827s | Stop Loss (-5.0%)
+[13:47:19]   🎯 SIGNAL: CALL | SPY $689.41 | Strike $685.0 | Signal 0.761 | Delta 0.70 | Mark $5.24 | 16 contracts | 
+[13:47:52]   ❌ LOSS: CALL $685.0 | $5.24 → $4.98 (-5.0%) | 16x | Net: $-440 | Hold: 33s | Stop Loss (-5.0%)
+[13:48:52]   🎯 SIGNAL: CALL | SPY $689.50 | Strike $685.0 | Signal 0.766 | Delta 0.70 | Mark $4.51 | 19 contracts | 
+[13:49:21]   ❌ LOSS: CALL $685.0 | $4.51 → $4.28 (-5.0%) | 19x | Net: $-453 | Hold: 29s | Stop Loss (-5.1%)
+[13:50:21]   🎯 SIGNAL: CALL | SPY $689.55 | Strike $687.0 | Signal 0.892 | Delta 0.70 | Mark $4.12 | 23 contracts | BOOST
+[13:53:05]   ✅ WIN: CALL $687.0 | $4.12 → $5.36 (+30.0%) | 23x | Net: $+2,816 | Hold: 164s | Profit Target (30.2%)
+[13:54:05]   🎯 SIGNAL: CALL | SPY $689.41 | Strike $687.0 | Signal 0.740 | Delta 0.71 | Mark $5.82 | 14 contracts | 
+[14:00:00]   📊 SPY $689.04 | Bar 14,401/21,600 | Trades: 46 (11W/35L) | P&L: $+8,101 | Capital: $108,101 | IN TRADE: CALL $687.0 +6.0% (355s)
+[14:01:22]   ❌ LOSS: CALL $687.0 | $5.82 → $5.53 (-5.0%) | 14x | Net: $-426 | Hold: 437s | Stop Loss (-5.1%)
+[14:02:22]   🎯 SIGNAL: PUT | SPY $689.32 | Strike $693.0 | Signal 0.680 | Delta -0.68 | Mark $4.69 | 17 contracts | 
+[14:03:13]   ❌ LOSS: PUT $693.0 | $4.69 → $4.46 (-5.0%) | 17x | Net: $-421 | Hold: 51s | Stop Loss (-5.1%)
+[14:04:13]   🎯 SIGNAL: CALL | SPY $689.37 | Strike $685.0 | Signal 0.760 | Delta 0.69 | Mark $4.18 | 20 contracts | 
+[14:04:40]   ❌ LOSS: CALL $685.0 | $4.18 → $3.97 (-5.0%) | 20x | Net: $-444 | Hold: 27s | Stop Loss (-5.1%)
+[14:05:40]   🎯 SIGNAL: CALL | SPY $689.26 | Strike $687.0 | Signal 0.803 | Delta 0.69 | Mark $3.94 | 22 contracts | 
+[14:10:40]   ✅ WIN: CALL $687.0 | $3.94 → $5.12 (+30.0%) | 22x | Net: $+2,570 | Hold: 300s | Profit Target (30.0%)
+[14:11:43]   🎯 SIGNAL: CALL | SPY $689.27 | Strike $686.0 | Signal 0.735 | Delta 0.71 | Mark $5.63 | 15 contracts | 
+[14:17:45]   ✅ WIN: CALL $686.0 | $5.63 → $7.32 (+30.0%) | 15x | Net: $+2,514 | Hold: 362s | Profit Target (30.0%)
+[14:18:45]   🎯 SIGNAL: PUT | SPY $688.81 | Strike $693.0 | Signal 0.758 | Delta -0.69 | Mark $4.60 | 19 contracts | 
+[14:30:00]   📊 SPY $689.48 | Bar 16,201/21,600 | Trades: 51 (13W/38L) | P&L: $+11,895 | Capital: $111,895 | IN TRADE: PUT $693.0 +15.0% (675s)
+[14:33:45]   ✅ WIN: PUT $693.0 | $4.60 → $5.13 (+11.7%) | 19x | Net: $+997 | Hold: 900s | Time Limit (900s, P&L +11.7%)
+[14:35:51]   🎯 SIGNAL: PUT | SPY $689.24 | Strike $693.0 | Signal 0.647 | Delta -0.70 | Mark $4.88 | 16 contracts | 
+[14:36:51]   ❌ LOSS: PUT $693.0 | $4.88 → $4.63 (-5.0%) | 16x | Net: $-411 | Hold: 60s | Stop Loss (-5.0%)
+[14:37:51]   🎯 SIGNAL: PUT | SPY $689.18 | Strike $693.0 | Signal 0.660 | Delta -0.70 | Mark $4.38 | 18 contracts | 
+[14:38:45]   ❌ LOSS: PUT $693.0 | $4.38 → $4.16 (-5.0%) | 18x | Net: $-418 | Hold: 54s | Stop Loss (-5.1%)
+[14:39:45]   🎯 SIGNAL: CALL | SPY $689.23 | Strike $685.0 | Signal 0.733 | Delta 0.70 | Mark $6.35 | 13 contracts | 
+[14:40:53]   ❌ LOSS: CALL $685.0 | $6.35 → $6.03 (-5.0%) | 13x | Net: $-430 | Hold: 68s | Stop Loss (-5.1%)
+[14:41:53]   🎯 SIGNAL: PUT | SPY $689.03 | Strike $692.0 | Signal 0.669 | Delta -0.70 | Mark $4.39 | 18 contracts | 
+[14:54:43]   ✅ WIN: PUT $692.0 | $4.39 → $5.71 (+30.0%) | 18x | Net: $+2,349 | Hold: 770s | Profit Target (30.0%)
+[14:56:00]   🎯 SIGNAL: CALL | SPY $689.37 | Strike $687.0 | Signal 0.757 | Delta 0.69 | Mark $3.44 | 26 contracts | 
+[14:56:17]   ❌ LOSS: CALL $687.0 | $3.44 → $3.27 (-5.0%) | 26x | Net: $-481 | Hold: 17s | Stop Loss (-5.2%)
+[14:58:38]   🎯 SIGNAL: PUT | SPY $689.37 | Strike $694.0 | Signal 0.657 | Delta -0.71 | Mark $5.20 | 15 contracts | 
+[15:00:00]   📊 SPY $689.13 | Bar 18,001/21,600 | Trades: 57 (15W/42L) | P&L: $+13,501 | Capital: $113,501 | IN TRADE: PUT $694.0 -4.1% (82s)
+[15:13:38]   ✅ WIN: PUT $694.0 | $5.20 → $5.88 (+13.2%) | 15x | Net: $+1,006 | Hold: 900s | Time Limit (900s, P&L +13.2%)
+[15:30:00]   📊 SPY $689.66 | Bar 19,801/21,600 | Trades: 58 (16W/42L) | P&L: $+14,507 | Capital: $114,507
+[12:12:51] 
+[12:12:51] ======================================================================
+[12:12:51]   REPLAY SUMMARY
+[12:12:51] ======================================================================
+[12:12:51]   Date:          2026-02-06
+[12:12:51]   Total Trades:  58
+[12:12:51]   Winners:       16
+[12:12:51]   Losers:        42
+[12:12:51]   Win Rate:      27.6%
+[12:12:51]   Avg Trade:     $+250
+[12:12:51]   Total P&L:     $+14,507
+[12:12:51]   Final Capital: $114,507
+[12:12:51]   Return:        +14.51%
+[12:12:51]   Wall Time:     1.2s (17288 bars/sec)
+[12:12:51] ======================================================================
+[12:12:51] 
+[12:12:51]   Trade log: /Users/nate/quant/thats_my_quantv1/paper_trading_logs/trades_2026-02-06_replay.csv
+[12:12:51]   Signal log: /Users/nate/quant/thats_my_quantv1/paper_trading_logs/signals_2026-02-06_replay.csv
+[12:12:51]   Console log: /Users/nate/quant/thats_my_quantv1/paper_trading_logs/console_2026-02-06_replay.log

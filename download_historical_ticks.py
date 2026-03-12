@@ -63,7 +63,9 @@ MARKET_CLOSE = '16:00:00'
 CHUNK_SECONDS = 1800  # 30 minutes per request
 
 # Rate limit between requests (IBKR pacing)
-REQUEST_DELAY = 2.0
+# IBKR allows max 60 historical data requests per 10 minutes
+# With 1-sec bars, they may throttle more aggressively
+REQUEST_DELAY = 3.0
 
 
 # =============================================================================
@@ -110,7 +112,7 @@ class BarDownloader(EWrapper, EClient):
 
     def error(self, reqId, errorCode, errorString, advancedOrderRejectJson=''):
         # Ignore informational messages
-        if errorCode in (2104, 2106, 2108, 2158, 2119, 2174):
+        if errorCode in (2104, 2106, 2108, 2158, 2119, 2174, 2176):
             return
         if errorCode == 162:
             # "Historical Market Data Service error"
@@ -192,10 +194,15 @@ def download_day_bars(client, target_date, symbol='SPY'):
 
     all_bars = []
     total_windows = len(windows)
+    chunk_results = []  # Track success/fail per chunk for diagnostics
 
     print(f"  Downloading 1-sec bars in {total_windows} chunks of {CHUNK_SECONDS // 60} min...")
 
+    consecutive_empty = 0  # Track consecutive empty chunks to detect holidays
+
     for i, window_end in enumerate(windows):
+        window_start = window_end - timedelta(seconds=CHUNK_SECONDS)
+
         # Format: "YYYYMMDD HH:MM:SS US/Eastern" (space-separated for reqHistoricalData)
         end_str = window_end.strftime('%Y%m%d %H:%M:%S') + ' US/Eastern'
         duration = f'{CHUNK_SECONDS} S'
@@ -222,25 +229,52 @@ def download_day_bars(client, target_date, symbol='SPY'):
 
         # Wait for response
         if not client.request_done.wait(timeout=60):
-            print(f"  ⚠ Timeout on chunk {i + 1}/{total_windows}")
+            print(f"    [{i + 1}/{total_windows}] {window_start.strftime('%H:%M')}–{window_end.strftime('%H:%M')}: "
+                  f"⚠ TIMEOUT (60s)")
+            chunk_results.append(('timeout', 0))
+            consecutive_empty += 1
             continue
 
         if client.error_occurred:
-            if 'no data' in client.error_message.lower():
-                print(f"  ⚠ No data for chunk {i + 1} — may be a holiday")
+            error_lower = client.error_message.lower()
+            print(f"    [{i + 1}/{total_windows}] {window_start.strftime('%H:%M')}–{window_end.strftime('%H:%M')}: "
+                  f"⚠ {client.error_message}")
+            chunk_results.append(('error', 0))
+            consecutive_empty += 1
+
+            # Only abort if ALL chunks so far returned no data (likely a holiday)
+            if consecutive_empty >= 3 and len(all_bars) == 0:
+                print(f"  ⚠ 3 consecutive failures with no data — likely a holiday, stopping")
                 break
-            print(f"  ⚠ Error on chunk {i + 1}: {client.error_message}")
             continue
 
+        bar_count = len(client.bars)
         all_bars.extend(client.bars)
+        chunk_results.append(('ok', bar_count))
+        consecutive_empty = 0  # Reset on success
 
-        window_start = window_end - timedelta(seconds=CHUNK_SECONDS)
         print(f"    [{i + 1}/{total_windows}] {window_start.strftime('%H:%M')}–{window_end.strftime('%H:%M')}: "
-              f"{len(client.bars):,} bars")
+              f"{bar_count:,} bars ✓")
 
         # Rate limit between requests
         if i < total_windows - 1:
-            time.sleep(REQUEST_DELAY)
+            # Extra pause every 6 requests to avoid IBKR pacing violations
+            if (i + 1) % 6 == 0:
+                print(f"    (pacing pause — 10s)")
+                time.sleep(10)
+            else:
+                time.sleep(REQUEST_DELAY)
+
+    # Print chunk summary
+    ok_chunks = sum(1 for status, _ in chunk_results if status == 'ok')
+    fail_chunks = sum(1 for status, _ in chunk_results if status != 'ok')
+    if fail_chunks > 0:
+        print(f"\n  ⚠ Chunk summary: {ok_chunks}/{total_windows} succeeded, {fail_chunks} failed")
+        for i, (status, count) in enumerate(chunk_results):
+            if status != 'ok':
+                w_end = windows[i]
+                w_start = w_end - timedelta(seconds=CHUNK_SECONDS)
+                print(f"    FAILED chunk {i + 1}: {w_start.strftime('%H:%M')}–{w_end.strftime('%H:%M')} ({status})")
 
     if len(all_bars) == 0:
         print(f"  ⚠ No bars downloaded for {target_date}")
@@ -249,10 +283,30 @@ def download_day_bars(client, target_date, symbol='SPY'):
     # Build DataFrame
     df = pd.DataFrame(all_bars)
 
-    # Parse datetime and localize to Eastern
+    # Parse datetime and handle timezone
+    # NOTE: IBKR's historicalData callback returns timestamps in the LOCAL
+    # timezone of the machine (e.g., PST if on a Mac in Pacific time), NOT
+    # in the timezone specified in endDateTime. We detect and convert.
     df['datetime'] = pd.to_datetime(df['datetime'])
+
     if df['datetime'].dt.tz is None:
-        df['datetime'] = df['datetime'].dt.tz_localize('America/New_York')
+        # IBKR returns naive timestamps in the local machine's timezone.
+        # Localize to local time first, then convert to Eastern.
+        local_tz_name = time.tzname[0]  # e.g., 'PST', 'EST'
+        tz_map = {
+            'PST': 'America/Los_Angeles',
+            'PDT': 'America/Los_Angeles',
+            'MST': 'America/Denver',
+            'MDT': 'America/Denver',
+            'CST': 'America/Chicago',
+            'CDT': 'America/Chicago',
+            'EST': 'America/New_York',
+            'EDT': 'America/New_York',
+        }
+        local_tz = tz_map.get(local_tz_name, 'America/New_York')
+        df['datetime'] = df['datetime'].dt.tz_localize(local_tz)
+        if local_tz != 'America/New_York':
+            df['datetime'] = df['datetime'].dt.tz_convert('America/New_York')
     else:
         df['datetime'] = df['datetime'].dt.tz_convert('America/New_York')
 

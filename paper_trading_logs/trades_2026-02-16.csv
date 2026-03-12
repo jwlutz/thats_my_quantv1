@@ -1,0 +1,1 @@
+entry_time,exit_time,hold_seconds,direction,spy_entry,spy_exit,strike,expiration,entry_bid,entry_ask,entry_mark,entry_fill,exit_bid,exit_ask,exit_mark,exit_fill,contracts,gross_pnl,net_pnl,pnl_pct,signal_strength,entry_delta,entry_gamma,entry_iv,exit_reason,slippage_entry,slippage_exit
