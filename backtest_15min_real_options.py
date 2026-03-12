@@ -17,19 +17,22 @@ sys.path.append('/Users/nate/quant/thats_my_quantv1')
 from backtester.positionsizer import SignalWeighted
 from backtest_multi_factor_weighted import calculate_multi_factor_signal
 
-print("=" * 80)
-print("15-MINUTE OPTIONS SCALPING - REAL OPTIONS DATA")
-print("Using Feb 2, 2026 Raspberry Pi Options Snapshots")
-print("=" * 80)
-print()
-
 # =============================================================================
 # CONFIGURATION - Change these to backtest different dates
 # =============================================================================
 
-BACKTEST_DATE = "2026-02-02"  # Format: YYYY-MM-DD
-BACKTEST_START_HOUR = 7       # Start trading hour PST (7 AM PST = 10 AM EST)
-BACKTEST_END_HOUR = 12        # Stop trading hour PST (12 PM PST = 3 PM EST, before last snapshot at 12:30)
+BACKTEST_DATE = "2026-02-03"  # Format: YYYY-MM-DD
+# NOTE: Snapshot filenames are in PST (e.g., "1230" = 12:30 PM PST)
+# Snapshots run 7:00 AM - 12:30 PM PST (10:00 AM - 3:30 PM EST)
+# Trading window: 7:00 AM PST (10:00 AM EST) to 12:00 PM PST (3:00 PM EST)
+BACKTEST_START_HOUR_PST = 7    # 7 AM PST = 10 AM EST
+BACKTEST_END_HOUR_PST = 12     # 12 PM PST = 3 PM EST (before last snapshot at 12:30 PM PST)
+
+print("=" * 80)
+print("15-MINUTE OPTIONS SCALPING - REAL OPTIONS DATA")
+print(f"Using {BACKTEST_DATE} Raspberry Pi Options Snapshots")
+print("=" * 80)
+print()
 
 # =============================================================================
 # PARAMETERS
@@ -49,9 +52,9 @@ MAX_POSITION_PCT = 5.0  # Maximum 5% of current capital per trade
 MIN_POSITION_PCT = 2.0  # Minimum 2% of current capital per trade
 
 # Trading window (set dynamically based on backtest date)
-# Note: Using PST timezone since data collection is in PST
-TRADING_START_TIME = pd.to_datetime(f'{BACKTEST_DATE} {BACKTEST_START_HOUR:02d}:00:00').tz_localize('America/Los_Angeles').tz_convert('America/New_York')
-TRADING_END_TIME = pd.to_datetime(f'{BACKTEST_DATE} {BACKTEST_END_HOUR:02d}:00:00').tz_localize('America/Los_Angeles').tz_convert('America/New_York')  # Stop at 12 PM PST, before last snapshot
+# Snapshots are in PST timezone (7:00 AM - 12:30 PM PST)
+TRADING_START_TIME = pd.to_datetime(f'{BACKTEST_DATE} {BACKTEST_START_HOUR_PST:02d}:00:00').tz_localize('America/Los_Angeles').tz_convert('America/New_York')
+TRADING_END_TIME = pd.to_datetime(f'{BACKTEST_DATE} {BACKTEST_END_HOUR_PST:02d}:00:00').tz_localize('America/Los_Angeles').tz_convert('America/New_York')
 
 # =============================================================================
 # LOAD SPY 1-MINUTE DATA FROM YFINANCE
@@ -104,6 +107,9 @@ print(f"Found {len(options_files)} options snapshots")
 # Load all snapshots into a dictionary
 options_snapshots = {}
 
+# Parse the backtest date
+backtest_year, backtest_month, backtest_day = map(int, BACKTEST_DATE.split('-'))
+
 for file_path in options_files:
     # Extract time from filename (e.g., SPY_options_20260202_0945.csv -> 09:45)
     filename = file_path.split('/')[-1]
@@ -111,8 +117,8 @@ for file_path in options_files:
     hour = int(time_str[:2])
     minute = int(time_str[2:])
     
-    # Create timestamp with timezone to match SPY data
-    snapshot_time = pd.Timestamp(year=2026, month=2, day=2, hour=hour, minute=minute, tz='America/New_York')
+    # Create timestamp - snapshot filenames are in PST, convert to EST to match SPY data
+    snapshot_time = pd.Timestamp(year=backtest_year, month=backtest_month, day=backtest_day, hour=hour, minute=minute, tz='America/Los_Angeles').tz_convert('America/New_York')
     
     # Load options data
     try:
@@ -140,21 +146,28 @@ print()
 def find_best_option(options_df, target_delta_min, target_delta_max, option_type='call'):
     """
     Find the best option from the chain based on target delta range
+    
+    Args:
+        options_df: DataFrame with option chain
+        target_delta_min: Minimum target delta (absolute value)
+        target_delta_max: Maximum target delta (absolute value)
+        option_type: 'call' or 'put'
     """
     # Filter by option type
-    calls = options_df[options_df['type'] == 'C'].copy()
+    type_code = 'C' if option_type == 'call' else 'P'
+    options = options_df[options_df['type'] == type_code].copy()
     
-    if len(calls) == 0:
+    if len(options) == 0:
         return None
     
     # Find options within delta range
-    calls['delta_abs'] = calls['delta'].abs()
-    in_range = calls[(calls['delta_abs'] >= target_delta_min) & (calls['delta_abs'] <= target_delta_max)]
+    options['delta_abs'] = options['delta'].abs()
+    in_range = options[(options['delta_abs'] >= target_delta_min) & (options['delta_abs'] <= target_delta_max)]
     
     if len(in_range) == 0:
         # If no options in range, find closest
-        calls['delta_diff'] = abs(calls['delta_abs'] - (target_delta_min + target_delta_max) / 2)
-        best = calls.loc[calls['delta_diff'].idxmin()]
+        options['delta_diff'] = abs(options['delta_abs'] - (target_delta_min + target_delta_max) / 2)
+        best = options.loc[options['delta_diff'].idxmin()]
     else:
         # Pick the one closest to middle of range
         target_mid = (target_delta_min + target_delta_max) / 2
@@ -175,10 +188,16 @@ def find_best_option(options_df, target_delta_min, target_delta_max, option_type
     }
 
 
-def interpolate_option_greeks(option_data, current_time, spy_price):
+def interpolate_option_greeks(entry_option, current_time, spy_price, option_type='call'):
     """
     Interpolate Greeks and price between snapshots
     Uses linear interpolation for time and adjusts for spot price movement
+    
+    Args:
+        entry_option: The entry option dict (unused, for compatibility)
+        current_time: Current timestamp
+        spy_price: Current SPY price
+        option_type: 'call' or 'put'
     """
     # Find surrounding snapshots
     before_time = None
@@ -200,10 +219,10 @@ def interpolate_option_greeks(option_data, current_time, spy_price):
     
     # If exact match, use that snapshot
     if before_time == current_time:
-        return find_best_option(options_snapshots[before_time], TARGET_DELTA_MIN, TARGET_DELTA_MAX)
+        return find_best_option(options_snapshots[before_time], TARGET_DELTA_MIN, TARGET_DELTA_MAX, option_type)
     
     # Get options from both snapshots
-    before_option = find_best_option(options_snapshots[before_time], TARGET_DELTA_MIN, TARGET_DELTA_MAX)
+    before_option = find_best_option(options_snapshots[before_time], TARGET_DELTA_MIN, TARGET_DELTA_MAX, option_type)
     
     if before_option is None:
         return None
@@ -212,7 +231,7 @@ def interpolate_option_greeks(option_data, current_time, spy_price):
     if after_time == before_time:
         return before_option
     
-    after_option = find_best_option(options_snapshots[after_time], TARGET_DELTA_MIN, TARGET_DELTA_MAX)
+    after_option = find_best_option(options_snapshots[after_time], TARGET_DELTA_MIN, TARGET_DELTA_MAX, option_type)
     
     if after_option is None:
         return before_option  # Fall back to before_option
@@ -256,6 +275,7 @@ entry_option = None
 entry_contracts = None
 entry_spy_price = None
 entry_signal = None
+entry_option_type = None  # Track whether we entered calls or puts
 
 # Track recent IVs for scoring
 recent_ivs = []
@@ -270,8 +290,8 @@ for i in range(60, len(spy_data) - HOLD_MINUTES):
         # Check exit conditions every bar
         minutes_elapsed = (current_time - entry_time).total_seconds() / 60
         
-        # Get current option price for P&L check
-        current_option = interpolate_option_greeks(None, current_time, spy_price)
+        # Get current option price for P&L check (use same type as entry)
+        current_option = interpolate_option_greeks(None, current_time, spy_price, option_type=entry_option_type)
         
         if current_option is None:
             # Can't get option price, skip this bar
@@ -317,6 +337,7 @@ for i in range(60, len(spy_data) - HOLD_MINUTES):
                 'exit_time': current_time,
                 'hold_minutes': minutes_elapsed,
                 'exit_reason': exit_reason,
+                'option_type': entry_option_type,  # Track whether it was a call or put
                 'entry_spy': entry_spy_price,
                 'exit_spy': exit_spy_price,
                 'spy_move_pct': ((exit_spy_price - entry_spy_price) / entry_spy_price) * 100,
@@ -344,17 +365,23 @@ for i in range(60, len(spy_data) - HOLD_MINUTES):
     if current_time < TRADING_START_TIME or current_time > TRADING_END_TIME:
         continue
     
-    # Get current option data (interpolated)
-    current_option = interpolate_option_greeks(None, current_time, spy_price)
-    
-    if current_option is None:
-        continue
-    
-    # Calculate momentum over last 6 minutes
+    # Calculate momentum over last 6 minutes to determine direction FIRST
     if i < 66:
         continue
     
     recent_prices = spy_data.iloc[i-6:i+1]['close'].values
+    
+    # Determine direction from momentum
+    roc = (recent_prices[-1] - recent_prices[-6]) / recent_prices[-6] * 100
+    direction = 'call' if roc >= 0 else 'put'
+    
+    # Get current option data with correct direction
+    current_option = interpolate_option_greeks(None, current_time, spy_price, option_type=direction)
+    
+    # If we can't find an option in the preferred direction, skip the trade
+    # DO NOT fall back to opposite direction - that would bet against our signal!
+    if current_option is None:
+        continue
     
     # Track IV for expansion score
     recent_ivs.append(current_option['iv'])
@@ -377,8 +404,8 @@ for i in range(60, len(spy_data) - HOLD_MINUTES):
     expiration = pd.to_datetime(current_option['expiration']).tz_localize('America/New_York')
     dte = (expiration - current_time).days + (expiration - current_time).seconds / 86400
     
-    # Calculate multi-factor signal
-    signal_strength, factors = calculate_multi_factor_signal(
+    # Calculate multi-factor signal (now returns direction too, which should match what we already determined)
+    signal_strength, factors, calc_direction = calculate_multi_factor_signal(
         delta=current_option['delta'],
         gamma=current_option['gamma'],
         spot_price=spy_price,
@@ -420,8 +447,9 @@ for i in range(60, len(spy_data) - HOLD_MINUTES):
     entry_contracts = int(contracts)
     entry_spy_price = spy_price
     entry_signal = signal_strength
+    entry_option_type = direction  # Store the option type (call or put)
     
-    print(f"ENTRY @ {entry_time.strftime('%H:%M')} | SPY: ${spy_price:.2f} | Strike: {current_option['strike']:.0f} | Signal: {signal_strength:.3f} | {entry_contracts} contracts")
+    print(f"ENTRY @ {entry_time.strftime('%H:%M')} | {direction.upper()} | SPY: ${spy_price:.2f} | Strike: {current_option['strike']:.0f} | Signal: {signal_strength:.3f} | {entry_contracts} contracts")
 
 # =============================================================================
 # RESULTS

@@ -82,26 +82,31 @@ def calculate_short_term_momentum(prices, period=5):
     Instead of traditional RSI, look at rate of change over last 5 bars
     
     Returns:
-        float: Score [0, 1]
-        - 1.0 = Strong momentum in your direction
-        - 0.0 = No momentum or wrong direction
+        tuple: (score, direction)
+        - score [0, 1]: Strength of momentum (1.0 = strong, 0.0 = weak)
+        - direction: 'call' for upward momentum, 'put' for downward momentum
     """
     if len(prices) < period + 1:
-        return 0.5
+        return 0.5, 'call'
     
     # Rate of change over period
     roc = (prices[-1] - prices[-period-1]) / prices[-period-1] * 100
+    roc_abs = abs(roc)
     
-    # For call scalping, want positive momentum
-    # Adjust thresholds based on your timeframe (1-min, 5-min bars)
-    if roc >= 0.3:  # Strong up move (>0.3%)
-        return 1.0
-    elif roc >= 0.1:  # Moderate up move
-        return 0.5 + (roc - 0.1) / (0.3 - 0.1) * 0.5
-    elif roc >= 0:  # Slight up move
-        return 0.5 * (roc / 0.1)
-    else:  # Down move - no signal
-        return 0.0
+    # Determine direction
+    direction = 'call' if roc >= 0 else 'put'
+    
+    # Score based on strength (regardless of direction)
+    if roc_abs >= 0.3:  # Strong move (>0.3%)
+        return 1.0, direction
+    elif roc_abs >= 0.1:  # Moderate move
+        score = 0.5 + (roc_abs - 0.1) / (0.3 - 0.1) * 0.5
+        return score, direction
+    elif roc_abs >= 0:  # Slight move
+        score = 0.5 * (roc_abs / 0.1)
+        return score, direction
+    else:
+        return 0.0, direction
 
 
 def calculate_spread_score(bid, ask, mark):
@@ -252,8 +257,9 @@ def calculate_multi_factor_signal(delta, gamma, spot_price, recent_prices,
     # 2. Gamma Score (higher = faster profits)
     factors['gamma'] = calculate_gamma_score(gamma, spot_price)
     
-    # 3. Momentum Score (short-term rate of change)
-    factors['momentum'] = calculate_short_term_momentum(recent_prices)
+    # 3. Momentum Score (short-term rate of change) - returns (score, direction)
+    momentum_score, direction = calculate_short_term_momentum(recent_prices)
+    factors['momentum'] = momentum_score
     
     # 4. Spread Score (must be tight for scalping)
     factors['spread'] = calculate_spread_score(bid, ask, mark)
@@ -287,7 +293,7 @@ def calculate_multi_factor_signal(delta, gamma, spot_price, recent_prices,
     if num_strong_factors < 3:
         signal_strength *= 0.7  # Reduce if not enough confluence
     
-    return signal_strength, factors
+    return signal_strength, factors, direction
 
 
 # =============================================================================

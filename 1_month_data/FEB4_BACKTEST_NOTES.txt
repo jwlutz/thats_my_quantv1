@@ -1,0 +1,60 @@
+================================================================================
+FEBRUARY 4, 2026 BACKTEST ATTEMPT
+================================================================================
+
+Date: 2026-02-04
+Backtests Run: 
+  1. Pure Multi-Factor Greeks (backtest_15min_real_options.py)
+  2. Greeks + Indicators (backtest_15min_with_indicators.py)
+
+ISSUE ENCOUNTERED:
+================================================================================
+
+All trades showed $0 P&L with option prices frozen at entry price.
+
+Root Cause:
+  • Options snapshots only available until 1:11 PM PST (4:11 PM EST)
+  • Backtest window: 10:00 AM - 3:00 PM EST (7:00 AM - 12:00 PM PST)
+  • After 12:30 PM PST, no fresh snapshot data available
+  • Greeks interpolation cannot work without bracketing snapshots
+  • All 17 trades occurred during periods with stale/missing Greeks data
+
+OPTIONS SNAPSHOT COVERAGE:
+  Start: 07:00 PST (10:00 EST)  ✓ Available
+  End:   13:11 PST (16:11 EST)  ✓ Available
+  
+TRADING WINDOW:
+  Start: 10:00 EST (07:00 PST)  ✓ Within coverage
+  End:   15:00 EST (12:00 PST)  ✓ Within coverage (but last snapshot at 13:11 PST)
+  
+The issue is that trades entered after 12:30 PM PST have no "after" snapshot
+for Greeks interpolation, so P&L calculation returns $0.
+
+LESSONS LEARNED:
+================================================================================
+
+1. Raspberry Pi collection may have stopped early (only ran until ~1:11 PM PST)
+2. Need full-day options snapshot coverage (7 AM - 1 PM PST minimum)
+3. Alternatively, adjust backtest to only trade when we have snapshot coverage
+
+RECOMMENDED FIX:
+================================================================================
+
+Option A: Ensure Raspberry Pi runs full collection window (7 AM - 1 PM PST)
+Option B: Adjust backtest to stop trading 30min before last available snapshot
+Option C: Wait for Feb 5+ data with full coverage
+
+Feb 2, 2026 worked perfectly because it had full coverage:
+  • 65 snapshots from 07:00 to 12:30 PST
+  • All trades had proper Greeks interpolation
+  • Results: 31 trades, 32% win rate, +7.73% return
+
+RECOMMENDATION:
+================================================================================
+
+Check Raspberry Pi logs to see why collection stopped at 1:11 PM PST.
+If it's running correctly, re-run backtest tomorrow (Feb 5) with full data.
+
+Until then, cannot generate reliable P&L calculations for Feb 4.
+
+================================================================================
