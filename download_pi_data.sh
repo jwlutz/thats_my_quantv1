@@ -17,7 +17,7 @@
 # or use raspberrypi.local if on same network
 PI_HOST="andrewcopeland@100.122.215.39"  # Tailscale IP for remote access
 
-PI_DATA_DIR="~/quant_collector/data"
+PI_DATA_DIR="~/IBKR/quant_collector/data"
 
 LOCAL_SPY_DIR="/Users/nate/SPY_data/1sec"
 LOCAL_OPTIONS_DIR="/Users/nate/Options_data/intraday"

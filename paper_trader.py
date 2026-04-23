@@ -41,6 +41,7 @@ import time
 from collections import deque
 from datetime import datetime, date, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -74,6 +75,7 @@ TARGET_DELTA_MAX = 0.80
 MIN_SIGNAL_THRESHOLD = 0.36
 PROFIT_TARGET_PCT = 30.0
 STOP_LOSS_PCT = 5.0
+STOP_LOSS_DELAY_SEC = 45   # Delay stop-loss activation to avoid gamma-noise whipsaws
 TRAILING_STOP_PCT = 5.0    # Trailing stop: exit if price drops 5% from peak
 MIN_POSITION_PCT = 5.0
 MAX_POSITION_PCT = 10.0
@@ -304,6 +306,19 @@ class PaperTrader(EWrapper, EClient):
         # Request IDs
         self._next_req_id = 100
         self._spy_price_req_id = None
+
+        # Debug: gate-hit counters (incremented each time _evaluate_signal exits at that gate)
+        self._gate_counts = {
+            'no_spy_price': 0,
+            'outside_window': 0,
+            'cooldown': 0,
+            'spectral': 0,
+            'not_enough_bars': 0,
+            'no_option': 0,
+            'below_threshold': 0,
+            'zero_contracts': 0,
+        }
+        self._gate_debug_calls = 0  # How many times _evaluate_signal has been called
 
     def _get_req_id(self):
         rid = self._next_req_id
@@ -1142,10 +1157,26 @@ class PaperTrader(EWrapper, EClient):
 
     def _evaluate_signal(self):
         """Core strategy loop — called every second."""
+        self._gate_debug_calls += 1
+
         if self.spy_price is None:
+            self._gate_counts['no_spy_price'] += 1
             return
 
         now = datetime.now()
+
+        # Periodic gate diagnostic — dump every 60 calls (~60 seconds)
+        if self._gate_debug_calls % 60 == 0:
+            now_et = now.astimezone(ZoneInfo('America/New_York'))
+            self.logger.log(
+                f"  🔍 GATE DIAG (call #{self._gate_debug_calls}) | "
+                f"ET={now_et.strftime('%H:%M:%S')} | "
+                f"spy=${self.spy_price:.2f} | "
+                f"bars={len(self.bar_history)}/{MOMENTUM_LOOKBACK} | "
+                f"opts_pending={len(self._pending_options)} | "
+                f"in_trade={self.in_trade} | "
+                f"gates: {self._gate_counts}"
+            )
 
         # ---- EXIT LOGIC ----
         if self.in_trade and self.position:
@@ -1183,7 +1214,7 @@ class PaperTrader(EWrapper, EClient):
                         pos['exit_reason'] = f"Profit Target ({pnl_pct:.1f}%, stale mark)"
                         self._exit_position()
                         return
-                    elif pnl_pct <= -STOP_LOSS_PCT:
+                    elif pnl_pct <= -STOP_LOSS_PCT and seconds_held >= STOP_LOSS_DELAY_SEC:
                         pos['exit_reason'] = f"Stop Loss ({pnl_pct:.1f}%, stale mark)"
                         self._exit_position()
                         return
@@ -1215,7 +1246,7 @@ class PaperTrader(EWrapper, EClient):
             if pnl_pct >= PROFIT_TARGET_PCT:
                 pos['exit_reason'] = f"Profit Target ({pnl_pct:.1f}%)"
                 self._exit_position()
-            elif pnl_pct <= -STOP_LOSS_PCT:
+            elif pnl_pct <= -STOP_LOSS_PCT and seconds_held >= STOP_LOSS_DELAY_SEC:
                 pos['exit_reason'] = f"Stop Loss ({pnl_pct:.1f}%)"
                 self._exit_position()
             elif peak >= TRAILING_STOP_PCT and (peak - pnl_pct) >= TRAILING_STOP_PCT:
@@ -1230,20 +1261,24 @@ class PaperTrader(EWrapper, EClient):
         # ---- ENTRY LOGIC ----
 
         # Trading window check
-        now_et = now.astimezone(timezone(timedelta(hours=-5)))  # Approximate ET
+        now_et = now.astimezone(ZoneInfo('America/New_York'))  # Approximate ET (UTC-5 = EST; EDT = UTC-4, off by 1hr during DST)
         if now_et.hour < TRADING_START_HOUR_ET or now_et.hour >= TRADING_END_HOUR_ET:
+            self._gate_counts['outside_window'] += 1
             return
         if now_et.hour == TRADING_START_HOUR_ET and now_et.minute < TRADING_START_MIN_ET:
+            self._gate_counts['outside_window'] += 1
             return
 
         # Cooldown
         if self.last_exit_time is not None:
             if (now - self.last_exit_time).total_seconds() < COOLDOWN_SECONDS:
+                self._gate_counts['cooldown'] += 1
                 return
 
         # Regime + coherence filters
         spectral_ok, spectral_reason = self._check_spectral_filters()
         if not spectral_ok:
+            self._gate_counts['spectral'] += 1
             self._spectral_skips += 1
             # Log every 30th skip to avoid spam
             if self._spectral_skips % 30 == 1:
@@ -1263,6 +1298,7 @@ class PaperTrader(EWrapper, EClient):
 
         # Need enough bars for momentum
         if len(self.bar_history) < MOMENTUM_LOOKBACK:
+            self._gate_counts['not_enough_bars'] += 1
             return
 
         # Momentum calculation (6 min lookback, sample every 60s)
@@ -1270,6 +1306,7 @@ class PaperTrader(EWrapper, EClient):
         recent_prices = [b['close'] for b in recent_bars]
         price_samples = recent_prices[::60]  # Every 60 seconds
         if len(price_samples) < 2:
+            self._gate_counts['not_enough_bars'] += 1
             return
 
         roc = (price_samples[-1] - price_samples[0]) / price_samples[0] * 100
@@ -1278,6 +1315,18 @@ class PaperTrader(EWrapper, EClient):
         # Find best option for this direction
         current_option = self._find_best_option(direction)
         if current_option is None:
+            self._gate_counts['no_option'] += 1
+            if self._gate_counts['no_option'] % 30 == 1:
+                total_pending = len(self._pending_options)
+                typed = sum(1 for (_, ot, _) in self._pending_options if ot == direction)
+                with self._options_lock:
+                    has_delta = sum(1 for v in self._pending_options.values() if 'delta' in v)
+                self.logger.log(
+                    f"  ⚠ _find_best_option('{direction}') returned None "
+                    f"(total_pending={total_pending}, {direction}_contracts={typed}, "
+                    f"have_delta={has_delta}, last_refresh="
+                    f"{self.options_last_refresh.strftime('%H:%M:%S') if self.options_last_refresh else 'never'})"
+                )
             return
 
         # Track IV
@@ -1357,6 +1406,7 @@ class PaperTrader(EWrapper, EClient):
         })
 
         if signal_strength < MIN_SIGNAL_THRESHOLD:
+            self._gate_counts['below_threshold'] += 1
             return
 
         # DTE selection is now handled in _find_best_option() via delta/mark ratio.
@@ -1373,6 +1423,7 @@ class PaperTrader(EWrapper, EClient):
         contracts = int(position_value / (current_option['mark'] * 100))
 
         if contracts < 1:
+            self._gate_counts['zero_contracts'] += 1
             self.logger.log(f"  ⚠ Signal {signal_strength:.3f} but 0 contracts "
                             f"(mark=${current_option['mark']:.2f}, "
                             f"alloc=${position_value:.0f})")
@@ -1548,7 +1599,7 @@ class PaperTrader(EWrapper, EClient):
         Returns True if current time (ET) is before TRADING_END_HOUR_ET.
         Used to decide whether to attempt reconnection after a disconnect.
         """
-        now_et = datetime.now(timezone(timedelta(hours=-5)))
+        now_et = datetime.now(ZoneInfo('America/New_York'))
         if now_et.hour >= TRADING_END_HOUR_ET:
             return False
         return True
@@ -1701,7 +1752,7 @@ class PaperTrader(EWrapper, EClient):
         self.logger.log(f"  Sizing:   {MIN_POSITION_PCT}-{MAX_POSITION_PCT}%")
         self.logger.log(f"  Signal:   ≥ {MIN_SIGNAL_THRESHOLD}")
         self.logger.log(f"  DTE:      0DTE preferred; switch to 1+DTE when Δ/Mk > {MAX_DELTA_MARK_RATIO}")
-        self.logger.log(f"  Targets:  +{PROFIT_TARGET_PCT}% / -{STOP_LOSS_PCT}% (trailing: {TRAILING_STOP_PCT}% from peak)")
+        self.logger.log(f"  Targets:  +{PROFIT_TARGET_PCT}% / -{STOP_LOSS_PCT}% (trailing: {TRAILING_STOP_PCT}% from peak, stop delay: {STOP_LOSS_DELAY_SEC}s)")
         self.logger.log(f"  Hold:     {HOLD_SECONDS}s max ({HOLD_SECONDS/60:.0f} min)")
         self.logger.log(f"  Cooldown: {COOLDOWN_SECONDS}s")
         self.logger.log(f"  Regime:   σ ≤ {MAX_VOLATILITY_BP}bp (or trending EMA slope ≥ {MIN_TREND_SLOPE_BP}bp/s)")

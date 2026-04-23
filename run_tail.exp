@@ -1,0 +1,4 @@
+#!/usr/bin/expect -f
+spawn ssh -o StrictHostKeyChecking=no andrewcopeland@100.122.215.39 "tail -f ~/quant_collector/paper_trading_logs/console_2026-03-16.log"
+expect "*password:*" { send "G2MFmrmj34u6TcQ\r" }
+interact

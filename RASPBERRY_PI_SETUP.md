@@ -10,6 +10,9 @@ Complete guide to running your SPY and options data collectors 24/7 on a Raspber
 - Home internet connection
 - WiFi password
 - G2MFmrmj34u6TcQ
+- 
+
+
 ---
 
 ## Part 1: Initial Raspberry Pi Setup
@@ -336,19 +339,25 @@ ls -lh ~/quant_collector/data/options/
 
 ## Part 7: Download Data to Your Mac
 
-### 7.1 Create Download Script on Your Mac
+### 7.1 Automated Download (Recommended)
 
-I'll create a script that syncs data from the Pi to your Mac whenever you need it.
+You should use your local script to sync the data via `rsync`. This maintains directory structures and only downloads new files.
+
+```bash
+# On your Mac
+./download_pi_data.sh
+```
+*(Make sure `PI_HOST` inside `download_pi_data.sh` is updated to your remote Tailscale IP: `andrewcopeland@100.122.215.39`)*
 
 ### 7.2 Manual Download (Anytime)
 
 ```bash
-# On your Mac
+# On your Mac using rsync over Tailscale
 # Download SPY data
-scp -r pi@raspberrypi.local:~/quant_collector/data/spy_1sec/* /Users/nate/SPY_data/1sec/
+rsync -avz --progress andrewcopeland@100.122.215.39:~/IBKR/quant_collector/data/spy_1sec/ /Users/nate/SPY_data/1sec/
 
 # Download options data
-scp -r pi@raspberrypi.local:~/quant_collector/data/options/* /Users/nate/Options_data/intraday/
+rsync -avz --progress andrewcopeland@100.122.215.39:~/IBKR/quant_collector/data/options/ /Users/nate/Options_data/intraday/
 ```
 
 ---
